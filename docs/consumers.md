@@ -1,5 +1,3 @@
-# Odbiorcy i zależności
+# Odbiorcy
 
-Wymień znane repozytoria `msc-*`, `app-*` i `lib-*`, które rzeczywiście wykorzystują komponent.
-Dla każdego zapisz `repository`, `version/tag/SHA`, rodzaj integracji, kontrakt i plan migracji.
-Nie wpisuj fikcyjnych odbiorców dla spełnienia szablonu. Brak odbiorcy jest zgodnym statusem projektu rozwojowego.
+Dedykowany projekt `MatPomGit/unity-studio` jest przygotowywany jako główny odbiorca. Instalację, exact SHA obu repozytoriów i test w Unity należy potwierdzić po integracji. Brak zweryfikowanego odbiorcy na etapie implementacji.

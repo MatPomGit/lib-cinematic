@@ -1,5 +1,9 @@
 # Instalacja
 
-Uzupełnij **po** wdrożeniu konkretnego stosu technologicznego. Opisz wymagania systemu, instrukcję środowiska izolowanego, sposób użycia stabilnego wydania i sprawdzenie checksum.
-Przykłady mają używać przypiętej wersji, tagu lub SHA, nie przypadkowego HEAD.
-Zależności nie są instalowane automatycznie podczas walidacji szablonu.
+Unity 6.7 z URP i dostępem do Package Manager. Z poziomu projektu odbiorcy dodaj pakiet z URL Git z przypiętym commitem:
+
+```text
+https://github.com/MatPomGit/lib-cinematic.git?path=/Packages/com.matpom.cinematic#<pełny SHA>
+```
+
+Recorder 5.1.8 jest zależnością pakietu. Zachowaj pliki manifest.json i packages-lock.json projektu odbiorcy. W czystym projekcie sprawdź konsolę po imporcie i otwórz Tools > Cinematic > Studio. Nie używaj ruchomej gałęzi w reprodukowalnym projekcie; nie ma jeszcze wydania. Szczegóły: [obsługa](runbook.md).

@@ -1,0 +1,11 @@
+{
+  "name": "MatPom.Cinematic.Editor",
+  "rootNamespace": "MatPom.Cinematic.Editor",
+  "references": [
+    "MatPom.Cinematic",
+    "Unity.Recorder.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

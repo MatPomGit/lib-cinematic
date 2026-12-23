@@ -1,38 +1,21 @@
-# REPLACE_LIB_TITLE
+# MatPom Cinematic
 
-**Rodzaj:** `lib-*` · **Etap:** scaffold · **API:** eksperymentalne, niewydane.  
-**Autor podstawowy:** Mateusz Pomianek; opcjonalni współautorzy po potwierdzeniu wkładu.
+Biblioteka UPM 0.1.0 (rozwojowa) dla projektów filmowych Unity 6.7. Autor: Mateusz Pomianek. Jeden pakiet, bez kopiowania kodu do projektów odbiorców.
 
-Repozytorium definiuje jeden komponent wielokrotnego użytku, z jawnie wersjonowanym kontraktem.
-Warto tworzyć osobną bibliotekę dopiero, gdy istnieje rzeczywiste współużycie albo niezależny cykl życia i wersjonowania.
+- Cztery profile jakości: Draft, LookDev, Film, Photo. Tymczasowe przełączanie istniejących assetów potoku i powrót do poprzedniego stanu.
+- Sceny z szablonów Unity oraz opcjonalne zestawy alternatywnych rendererów.
+- Ujęcia jako kolejka obrazów PNG przy stałej liczbie klatek na sekundę. Recorder 5.1.8, opcjonalny preroll. Sprawdzenie liczby klatek, wymiarów i SHA-256; wznawianie na poziomie ujęcia.
 
-## Publiczny interfejs
+[Instalacja](docs/installation.md) · [Obsługa](docs/runbook.md) · [API](docs/contracts.md) · [Testy](docs/testing.md) · [Roadmapa](ROADMAP.md).
 
-[docs/contracts.md](docs/contracts.md), [config/api.json](config/api.json).
-
-## Zależności i kompatybilność
-
-[docs/compatibility.md](docs/compatibility.md), [docs/consumers.md](docs/consumers.md).
-
-## Walidacja szkieletu
+## Walidacja
 
 ```bash
 python scripts/validate_repository.py --phase scaffold
-python scripts/validate_documentation.py
-python scripts/validate_pages.py
+python scripts/roadmap_progress.py
 python -m unittest discover -s tests -v
 ```
 
-Zacznij od [TEMPLATE_SETUP.md](TEMPLATE_SETUP.md). GitHub Packages jest opcjonalnym kanałem zależnym od ekosystemu.
+Pakiet w `Packages/com.matpom.cinematic`. Wymagany test importu, kompilacji, EditMode oraz eksportu na GPU w Unity 6.7. Nie opublikowano wydania ani witryny. [Architektura](ARCHITECTURE.md) i [polityka wydań](docs/releases.md).
 
-## Audyt i kontrole jakości
-
-Zobacz [audyt szablonu z 2026-11-19](reviews/2026-11-19-template-audit.md) i plan działań P0–P2. Publiczne repozytoria mogą korzystać z GitHub-hosted runners. Szablon zawiera minimalny [workflow Scaffold CI](.github/workflows/ci.yml) z walidacją metadanych i testami regresyjnymi; nie buduje ani nie publikuje pakietów.
-
-## Architektura i bezpieczeństwo
-
-[Architektura](ARCHITECTURE.md), [ADR](docs/adr/README.md), [model zagrożeń](docs/security/threat-model.md), [łańcuch dostaw](docs/security/supply-chain.md), [zarządzanie](GOVERNANCE.md) i [limity dokumentacji](docs/documentation.md). Publiczna dokumentacja API korzysta tylko z `site/` ([Pages](docs/pages.md)); `docs/` pozostaje wewnętrzne. [Wydania LIB](docs/releases.md) wymagają osobnej autoryzacji.
-
-## Rozwój
-
-[ROADMAP.md](ROADMAP.md): kryteria M0–M7; zadania: GitHub Issues; wydania: Milestones. Raport: `python scripts/roadmap_progress.py`.
+Modele i ich automatyczna adaptacja należą do osobnej biblioteki [lib-assets](https://github.com/MatPomGit/lib-assets); tutaj pozostają narzędzia renderowania i obsługi scen.

@@ -1,6 +1,5 @@
-# Zależności i łańcuch dostaw
+# Zależności
 
-Zapisz każdy runtime, SDK, manager pakietów, licencję, pakiet i przypiętą wersję/SHA/digest. Plik blokady odpowiedni do platformy jest częścią projektu produkcyjnego.
-Repozytoria prywatne i Github Packages mają odrębne reguły uwierzytelniania. Dostęp GitHub App do kodu nie oznacza automatycznego dostępu do prywatnych pakietów.
-Repozytoria nadrzędne `arc-*` powinny odczytywać zdalny HEAD każdej zależności w trybie audytu bieżącego, ale odtwarzać badanie `msc-*` na historycznie przypiętych wersjach.
-Wymagana osobna weryfikacja licencji SDK, modeli i assetów, także Unity oraz rozszerzeń natywnych.
+Unity Editor 6000.7; Unity Recorder 5.1.8 (Unity Package Manager). Format UPM, manifest pakietu z dokładną wersją zależności. Projekt odbiorcy przypina Git SHA i lockfile. Nie kopiujemy bibliotek Unity. Licencje pakietów Unity i prawa dystrybucji wymagają przeglądu przed wydaniem; kod własny Apache-2.0.
+
+Dokumentacja producenta: [Recorder 5.1.8](https://docs.unity3d.com/Packages/com.unity.recorder@5.1/manual/index.html), [Scene Templates](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/SceneTemplate.SceneTemplateService.html).

@@ -1,11 +1,29 @@
 {
   "schema_version": 1,
-  "name": "REPLACE_PACKAGE_ID",
+  "name": "com.matpom.cinematic",
   "api_version": "0.1.0",
   "stability": "experimental",
-  "public_entrypoints": [],
-  "serialization_contracts": [],
+  "public_entrypoints": [
+    "MatPom.Cinematic.ProxySet",
+    "MatPom.Cinematic.Editor.CinematicProfiles",
+    "MatPom.Cinematic.Editor.CinematicMode",
+    "MatPom.Cinematic.Editor.QualityScope.Apply",
+    "MatPom.Cinematic.Editor.RenderQueue",
+    "MatPom.Cinematic.Editor.RenderShot",
+    "MatPom.Cinematic.Editor.QueueRunner.Start",
+    "MatPom.Cinematic.Editor.QueueRunner.Stop",
+    "MatPom.Cinematic.Editor.FrameSequence.Seal",
+    "MatPom.Cinematic.Editor.FrameSequence.Verify"
+  ],
+  "serialization_contracts": [
+    "render queue asset via Unity serialization",
+    "PNG receipt schema 1 with per-frame SHA-256"
+  ],
   "breaking_change_policy": "major_version_with_migration_guide",
   "deprecation_policy": "documented_before_removal",
-  "runtime_requirements": []
+  "runtime_requirements": [
+    "Unity Editor 6000.7",
+    "Recorder 5.1.8",
+    "graphics-capable host for rendering"
+  ]
 }

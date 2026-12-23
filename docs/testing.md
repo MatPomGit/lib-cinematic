@@ -1,6 +1,3 @@
-# Testy i dowody
+# Testy
 
-Minimalna hierarchia: walidacja szkieletu, testy jednostkowe, testy kontraktowe, test integracji, czysta instalacja i test docelowego środowiska.
-Nie wolno wnioskować o poprawnym działaniu urządzenia z testów syntetycznych lub emulatora.
-Każdy raport powinien zawierać środowisko, wersje, commit SHA, parametry, wynik, ograniczenia i identyfikator artefaktu. `NOT_RUN` jest poprawnym statusem, nie błędem logicznym.
-Test na stałym, zaufanym runnerze nie może wykonywać niezaufanego PR. Dla publicznych repozytoriów dopuszcza się izolowane GitHub-hosted runners do bezpiecznych kontroli CI, z minimalnymi uprawnieniami i limitem kosztów. Publikacja pakietów jest osobno zatwierdzana; bez rzeczywistego wykonania testu status pozostaje `NOT_RUN`.
+`python -m unittest discover -s tests -v`: walidacja metadanych, pakietu, kontraktu i dokumentacji na GitHub-hosted CI. Testy EditMode: import w projekcie odbiorcy, dodanie `"testables": ["com.matpom.cinematic"]` do Packages/manifest.json, uruchomienie Test Runner. Sprawdzają odtwarzanie stanu jakości i rendererów, odrzucanie brakujących/uszkodzonych klatek oraz fingerprint. Test integracji Recorder, rzeczywiste PNG, czysty import i GPU wymagają Unity Editor 6.7 (NOT_RUN). Procedura w [runbook](runbook.md).

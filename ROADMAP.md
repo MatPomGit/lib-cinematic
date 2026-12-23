@@ -46,18 +46,6 @@ Zaznacz `[x]` wyłącznie po potwierdzeniu kryterium, dodając na końcu ` | evi
 - [ ] M7.1 Autoryzowane stabilne wydanie z identyfikowalnym artefaktem jest dostępne
 - [ ] M7.2 Instalacja wydanego artefaktu i test odbiorcy przechodzą
 
-## Najbliższe pakiety prac
+## Najbliższe prace
 
-**Wersja planu:** 1.1.0 · **Data:** 2026-12-03 · **Priorytet:** SZABLON (po pilotażu)
-
-### Stan i dowody
-
-Gotowość techniczna biblioteki i dowód po stronie odbiorcy to osobne etapy.
-
-### Następny pakiet prac
-
-Przy kryterium odbiorcy podać oba repozytoria, oba SHA, rodzaj testu i dowód. Rozróżniać plan, użycie w kodzie, CI odbiorcy, pomiar sprzętowy i dowód naukowy. Zachować obecne progi i format kryteriów; nie tworzyć nowego rejestru.
-
-### Kryterium odbioru
-
-Przejście do kolejnego etapu wymaga dowodu spełnienia warunków z istniejącej listy kryteriów.
+M2–M3: odbiór importu Unity 6.7, uruchomienie profili, sceny i krótkiej sekwencji PNG; przerwanie i wznowienie. M4–M5: test odbiorcy unity-studio, render wysokiej rozdzielczości na Windows/GPU; weryfikacja licencji. M6–M7: niezależny review, dopiero potem autoryzowane wydanie. Brak wykonanych testów Unity nie jest potwierdzeniem kryteriów.
