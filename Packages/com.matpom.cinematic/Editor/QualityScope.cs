@@ -27,6 +27,7 @@ namespace MatPom.Cinematic.Editor
                 QualitySettings.renderPipeline = profiles.Get(mode);
                 foreach (var set in UnityEngine.Object.FindObjectsByType<ProxySet>(FindObjectsSortMode.None))
                 {
+                    if (!set.isActiveAndEnabled) continue;
                     scope.SetVisibility(set.draft, mode != CinematicMode.Draft);
                     scope.SetVisibility(set.detail, mode == CinematicMode.Draft);
                 }

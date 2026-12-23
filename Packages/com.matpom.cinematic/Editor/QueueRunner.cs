@@ -180,7 +180,10 @@ namespace MatPom.Cinematic.Editor
             controllerSettings = ScriptableObject.CreateInstance<RecorderControllerSettings>();
             controllerSettings.FrameRate = shot.fps;
             controllerSettings.FrameRatePlayback = FrameRatePlayback.Constant;
-            controllerSettings.SetRecordModeToFrameInterval(0, shot.frames - 1);
+            controllerSettings.CapFrameRate = false;
+            controllerSettings.ExitPlayMode = false;
+            if (shot.frames == 1) controllerSettings.SetRecordModeToSingleFrame(0);
+            else controllerSettings.SetRecordModeToFrameInterval(0, shot.frames - 1);
             controllerSettings.AddRecorderSettings(imageSettings);
             controller = new RecorderController(controllerSettings);
             controller.PrepareRecording();
@@ -203,7 +206,10 @@ namespace MatPom.Cinematic.Editor
             catch (Exception ex) { Abort(ex.Message); }
         }
 
-        public static void Stop() => Abort("Queue stopped; completed shots are retained.");
+        public static void Stop()
+        {
+            if (Running) Abort("Queue stopped; completed shots are retained.");
+        }
 
         static void Abort(string message)
         {
