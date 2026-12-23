@@ -13,6 +13,8 @@ namespace MatPom.Cinematic.Editor
         [SerializeField] RenderQueue queue;
         [SerializeField] CinematicMode mode;
         QualityScope preview;
+        string preflightSummary = "";
+        bool preflightValid;
 
         [MenuItem("Tools/Cinematic/Studio")]
         public static void Open() => GetWindow<StudioWindow>("Cinematic Studio");
@@ -58,6 +60,15 @@ namespace MatPom.Cinematic.Editor
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Render queue", EditorStyles.boldLabel);
                 queue = (RenderQueue)EditorGUILayout.ObjectField("Queue", queue, typeof(RenderQueue), false);
+                if (GUILayout.Button("Check queue")) Run(() =>
+                {
+                    Restore();
+                    var report = QueueValidation.Preflight(queue);
+                    report.Log();
+                    preflightValid = report.Valid;
+                    preflightSummary = $"{report.errors.Count} errors, {report.warnings.Count} warnings. See Console.";
+                });
+                if (preflightSummary != "") EditorGUILayout.HelpBox(preflightSummary, preflightValid ? MessageType.Info : MessageType.Error);
                 if (GUILayout.Button("Render / resume")) Run(() => { Restore(); QueueRunner.Start(queue); });
             }
             using (new EditorGUI.DisabledScope(!QueueRunner.Running))

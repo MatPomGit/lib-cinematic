@@ -1,13 +1,13 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Recorder;
 using UnityEditor.Recorder.Input;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Playables;
+using UnityEngine.SceneManagement;
 
 namespace MatPom.Cinematic.Editor
 {
@@ -46,31 +46,55 @@ namespace MatPom.Cinematic.Editor
         {
             if (Running || EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play mode before starting a queue.");
-            if (!queue) throw new ArgumentException("Select a saved render queue.");
+            QueueValidation.CheckConfiguration(queue).ThrowIfInvalid();
             var path = AssetDatabase.GetAssetPath(queue);
-            if (string.IsNullOrEmpty(path) || !queue.profiles || queue.shots == null || queue.shots.Length == 0)
-                throw new ArgumentException("Save a queue with profiles and at least one shot.");
-            var names = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var shot in queue.shots)
-            {
-                if (shot == null || string.IsNullOrEmpty(shot.id) ||
-                    !Regex.IsMatch(shot.id, @"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$") ||
-                    !names.Add(shot.id) || !shot.scene || !queue.profiles.Get(shot.mode) ||
-                    shot.frames < 1 || shot.fps < 1 || shot.fps > 120 ||
-                    shot.warmupFrames < 0 || shot.warmupFrames > 120 ||
-                    shot.width < 1 || shot.height < 1 || shot.width > 8192 || shot.height > 8192)
-                    throw new ArgumentException("Invalid or duplicate shot configuration.");
-            }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            // Choosing Don't Save in Unity's prompt does not authorize discarding user edits.
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("Save all modified scenes before rendering.");
+            var preflight = QueueValidation.Preflight(queue);
+            preflight.Log();
+            preflight.ThrowIfInvalid();
             var setup = EditorSceneManager.GetSceneManagerSetup();
             if (setup.Any(scene => string.IsNullOrEmpty(scene.path)))
                 throw new InvalidOperationException("Save all open scenes before rendering.");
             AssetDatabase.SaveAssets();
             Set("scenes", JsonUtility.ToJson(new SavedScenes { scenes = setup.Select(s => new SavedScene { path = s.path, isActive = s.isActive, isLoaded = s.isLoaded }).ToArray() }));
             Set("queue", path);
+            Set("queueHash", AssetDatabase.GetAssetDependencyHash(path).ToString());
+            Set("queueSignature", QueueSignature(queue));
             Set("phase", "next");
             Index = 0;
             Next();
+        }
+
+        static RenderQueue CurrentQueue()
+        {
+            var queue = Queue;
+            if (!queue || AssetDatabase.GetAssetDependencyHash(Get("queue")).ToString() != Get("queueHash") ||
+                QueueSignature(queue) != Get("queueSignature"))
+                throw new InvalidOperationException("Queue or referenced assets changed during rendering.");
+            return queue;
+        }
+
+        static string QueueSignature(RenderQueue queue)
+            => queue.shots == null ? "" : Hash128.Compute(string.Join("\n", queue.shots.Select(s =>
+                s == null ? "(missing)" : ShotSignature(queue, s)))).ToString();
+
+        static string ShotSignature(RenderQueue queue, RenderShot shot)
+            => AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(shot.scene)) + "|" +
+                AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(queue.profiles)) + "|" +
+                AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(queue.profiles ? queue.profiles.Get(shot.mode) : null)) + "|" +
+                shot.id + "|" + shot.mode + "|" + shot.frames + "|" + shot.fps + "|" +
+                shot.width + "|" + shot.height + "|" + shot.warmupFrames;
+
+        static RenderShot CurrentShot(RenderQueue queue)
+        {
+            if (queue.shots == null || Index >= queue.shots.Length || queue.shots[Index] == null ||
+                ShotSignature(queue, queue.shots[Index]) != Get("shotSignature"))
+                throw new InvalidOperationException("Shot settings changed during rendering.");
+            return queue.shots[Index];
         }
 
         static string Fingerprint(RenderQueue queue, RenderShot shot)
@@ -97,8 +121,7 @@ namespace MatPom.Cinematic.Editor
             if (!Running) return;
             try
             {
-                var queue = Queue;
-                if (!queue) throw new InvalidOperationException("Queue asset disappeared.");
+                var queue = CurrentQueue();
                 while (Index < queue.shots.Length)
                 {
                     var shot = queue.shots[Index];
@@ -115,6 +138,7 @@ namespace MatPom.Cinematic.Editor
                     Directory.CreateDirectory(attempt);
                     Set("attempt", attempt);
                     Set("fingerprint", fingerprint);
+                    Set("shotSignature", ShotSignature(queue, shot));
                     Set("status", "Rendering " + shot.id);
                     Set("phase", "starting");
                     EditorSceneManager.OpenScene(AssetDatabase.GetAssetPath(shot.scene), OpenSceneMode.Single);
@@ -152,7 +176,10 @@ namespace MatPom.Cinematic.Editor
                 {
                     try
                     {
-                        var shot = Queue.shots[Index];
+                        var queue = CurrentQueue();
+                        var shot = CurrentShot(queue);
+                        if (Fingerprint(queue, shot) != Get("fingerprint"))
+                            throw new InvalidOperationException("Shot dependencies changed during recording; result not sealed.");
                         FrameSequence.Seal(Get("attempt"), Get("fingerprint"), shot.frames, shot.width, shot.height, shot.fps);
                         Index++;
                         Set("phase", "next");
@@ -166,13 +193,20 @@ namespace MatPom.Cinematic.Editor
 
         static void BeginCapture()
         {
-            var queue = Queue;
-            var shot = queue.shots[Index];
+            var queue = CurrentQueue();
+            var shot = CurrentShot(queue);
+            var activeScene = SceneManager.GetActiveScene();
+            if (activeScene.path != AssetDatabase.GetAssetPath(shot.scene))
+                throw new InvalidOperationException("Unexpected active scene after entering Play Mode.");
+            QueueValidation.CheckScene(activeScene, shot).ThrowIfInvalid();
+            if (!Camera.main || Camera.main.gameObject.scene != activeScene ||
+                UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)
+                    .Count(c => c.enabled && c.CompareTag("MainCamera")) != 1)
+                throw new InvalidOperationException("The active MainCamera changed after scene load.");
             quality = QualityScope.Apply(queue.profiles, shot.mode);
-            var directors = UnityEngine.Object.FindObjectsByType<PlayableDirector>(FindObjectsSortMode.None);
-            if (directors.Length > 1 || directors.Any(d => d.playOnAwake))
-                throw new InvalidOperationException("Use zero or one PlayableDirector with Play On Awake disabled.");
-            if (!Camera.main) throw new InvalidOperationException("Assign an active MainCamera.");
+            var directors = activeScene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<PlayableDirector>(true))
+                .Where(d => d.enabled && d.gameObject.activeInHierarchy);
             director = directors.SingleOrDefault();
             if (director)
             {
@@ -187,7 +221,7 @@ namespace MatPom.Cinematic.Editor
 
         static void StartRecorder()
         {
-            var shot = Queue.shots[Index];
+            var shot = CurrentShot(CurrentQueue());
             if (director)
             {
                 director.time = 0;
@@ -278,7 +312,7 @@ namespace MatPom.Cinematic.Editor
             finally
             {
                 var savedScenes = Get("scenes");
-                Set("queue", ""); Set("phase", ""); Set("scenes", "");
+                Set("queue", ""); Set("phase", ""); Set("scenes", ""); Set("queueHash", ""); Set("queueSignature", ""); Set("shotSignature", "");
                 Set("status", message);
                 try
                 {

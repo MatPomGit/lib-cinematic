@@ -97,5 +97,53 @@ namespace MatPom.Cinematic.Editor.Tests
                 UnityEngine.Object.DestroyImmediate(pipeline);
             }
         }
+
+        [Test]
+        public void ScenePreflightRejectsMissingDuplicateOrOffscreenCamera()
+        {
+            var original = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+                UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,
+                UnityEditor.SceneManagement.NewSceneMode.Additive);
+            try
+            {
+                UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
+                var shot = new RenderShot { id = "test-preflight" };
+                Assert.IsFalse(QueueValidation.CheckScene(scene, shot).Valid);
+                var camera = new GameObject("Camera") { tag = "MainCamera" };
+                var cam = camera.AddComponent<Camera>();
+                Assert.IsTrue(QueueValidation.CheckScene(scene, shot).Valid);
+                cam.targetDisplay = 1;
+                Assert.IsFalse(QueueValidation.CheckScene(scene, shot).Valid);
+                cam.targetDisplay = 0;
+                var duplicate = new GameObject("Duplicate") { tag = "MainCamera" };
+                duplicate.AddComponent<Camera>();
+                Assert.IsFalse(QueueValidation.CheckScene(scene, shot).Valid);
+                UnityEngine.Object.DestroyImmediate(duplicate);
+
+                var director = new GameObject("Director").AddComponent<UnityEngine.Playables.PlayableDirector>();
+                director.playOnAwake = false;
+                Assert.IsFalse(QueueValidation.CheckScene(scene, shot).Valid);
+                UnityEngine.Object.DestroyImmediate(director.gameObject);
+                var particle = new GameObject("Particle").AddComponent<ParticleSystem>();
+                var main = particle.main;
+                main.playOnAwake = true;
+                var report = QueueValidation.CheckScene(scene, shot);
+                Assert.IsTrue(report.Valid);
+                Assert.IsNotEmpty(report.warnings);
+            }
+            finally
+            {
+                if (original.IsValid() && original.isLoaded)
+                    UnityEngine.SceneManagement.SceneManager.SetActiveScene(original);
+                UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        [Test]
+        public void ConfigurationPreflightRejectsMissingQueue()
+        {
+            Assert.IsFalse(QueueValidation.CheckConfiguration(null).Valid);
+        }
     }
 }

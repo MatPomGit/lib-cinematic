@@ -13,7 +13,10 @@
     "MatPom.Cinematic.Editor.QueueRunner.Start",
     "MatPom.Cinematic.Editor.QueueRunner.Stop",
     "MatPom.Cinematic.Editor.FrameSequence.Seal",
-    "MatPom.Cinematic.Editor.FrameSequence.Verify"
+    "MatPom.Cinematic.Editor.FrameSequence.Verify",
+    "MatPom.Cinematic.Editor.QueueValidation.Preflight",
+    "MatPom.Cinematic.Editor.QueueValidation.CheckConfiguration",
+    "MatPom.Cinematic.Editor.QueueValidation.CheckScene"
   ],
   "serialization_contracts": [
     "render queue asset via Unity serialization",
