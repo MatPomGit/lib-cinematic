@@ -20,7 +20,7 @@ namespace MatPom.Cinematic.Editor
         [Serializable]
         class Receipt
         {
-            public int schema = 1, frames, width, height;
+            public int schema = 1, frames, width, height, fps;
             public string fingerprint;
             public Frame[] files;
         }
@@ -44,7 +44,7 @@ namespace MatPom.Cinematic.Editor
             {
                 var name = Path.GetFileName(path);
                 var match = Regex.Match(name, @"^frame_([0-9]+)\.png$");
-                if (!match.Success || !int.TryParse(match.Groups[1].Value, out var index))
+                if (!match.Success || !int.TryParse(match.Groups[1].Value, out var index) || name != $"frame_{index:0000}.png")
                     throw new InvalidDataException("Unexpected PNG name: " + name);
                 // Decode with Unity, not just a header: reject unreadable images.
                 var texture = new Texture2D(2, 2);
@@ -64,13 +64,13 @@ namespace MatPom.Cinematic.Editor
             return numbered.Values.ToArray();
         }
 
-        public static void Seal(string directory, string fingerprint, int frames, int width, int height)
+        public static void Seal(string directory, string fingerprint, int frames, int width, int height, int fps)
         {
-            if (frames < 1 || width < 1 || height < 1 || string.IsNullOrEmpty(fingerprint))
+            if (frames < 1 || width < 1 || height < 1 || fps < 1 || fps > 120 || string.IsNullOrEmpty(fingerprint))
                 throw new ArgumentException("Invalid sequence parameters.");
             var receipt = new Receipt
             {
-                fingerprint = fingerprint, frames = frames, width = width, height = height,
+                fingerprint = fingerprint, frames = frames, width = width, height = height, fps = fps,
                 files = Inspect(directory, frames, width, height)
             };
             var path = Path.Combine(directory, ReceiptName);
@@ -80,21 +80,21 @@ namespace MatPom.Cinematic.Editor
             File.Move(temp, path);
         }
 
-        public static bool Verify(string directory, string fingerprint, int frames, int width, int height)
+        public static bool Verify(string directory, string fingerprint, int frames, int width, int height, int fps)
         {
             try
             {
-                if (frames < 1 || width < 1 || height < 1 || string.IsNullOrEmpty(fingerprint)) return false;
+                if (frames < 1 || width < 1 || height < 1 || fps < 1 || fps > 120 || string.IsNullOrEmpty(fingerprint)) return false;
                 var stored = JsonUtility.FromJson<Receipt>(File.ReadAllText(Path.Combine(directory, ReceiptName)));
                 if (stored == null || stored.schema != 1 || stored.fingerprint != fingerprint ||
-                    stored.frames != frames || stored.width != width || stored.height != height ||
+                    stored.frames != frames || stored.width != width || stored.height != height || stored.fps != fps ||
                     stored.files == null) return false;
                 var actual = Inspect(directory, frames, width, height);
                 return actual.Length == stored.files.Length && actual.Zip(stored.files,
                     (a, b) => b != null && a.name == b.name && a.sha256 == b.sha256 && a.bytes == b.bytes).All(x => x);
             }
             catch (Exception ex) when (ex is IOException || ex is ArgumentException || ex is InvalidOperationException ||
-                                       ex is UnauthorizedAccessException) { return false; }
+                                       ex is UnauthorizedAccessException || ex is UnityException) { return false; }
         }
     }
 }

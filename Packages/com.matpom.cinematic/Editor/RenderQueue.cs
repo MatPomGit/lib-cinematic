@@ -14,6 +14,7 @@ namespace MatPom.Cinematic.Editor
         [Range(1, 120)] public int fps = 30;
         [Min(1)] public int width = 3840;
         [Min(1)] public int height = 2160;
+        [Range(0, 120)] public int warmupFrames = 8;
     }
 
     [CreateAssetMenu(menuName = "Cinematic/Render Queue")]

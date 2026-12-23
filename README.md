@@ -4,7 +4,7 @@ Biblioteka UPM 0.1.0 (rozwojowa) dla projektów filmowych Unity 6.7. Autor: Mate
 
 - Cztery profile jakości: Draft, LookDev, Film, Photo. Tymczasowe przełączanie istniejących assetów potoku i powrót do poprzedniego stanu.
 - Sceny z szablonów Unity oraz opcjonalne zestawy alternatywnych rendererów.
-- Ujęcia jako kolejka obrazów PNG przy stałej liczbie klatek na sekundę. Recorder 5.1.8. Sprawdzenie liczby klatek, wymiarów i SHA-256; wznawianie na poziomie ujęcia.
+- Ujęcia jako kolejka obrazów PNG przy stałej liczbie klatek na sekundę. Recorder 5.1.8, opcjonalny preroll. Sprawdzenie liczby klatek, wymiarów i SHA-256; wznawianie na poziomie ujęcia.
 
 [Instalacja](docs/installation.md) · [Obsługa](docs/runbook.md) · [API](docs/contracts.md) · [Testy](docs/testing.md) · [Roadmapa](ROADMAP.md).
 

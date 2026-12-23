@@ -31,5 +31,5 @@ node_modules/
 # Carefully review additional platform-specific ignores; never ignore required lockfiles.
 /build/
 
-Recordings/
+renders/
 UserSettings/

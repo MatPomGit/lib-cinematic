@@ -6,6 +6,6 @@ Pakiet Unity Package Manager (`Packages/com.matpom.cinematic`) jest jedynym wła
 - Editor: profile, odwracalny zakres jakości, okno Studio, tworzenie scen przez SceneTemplateService, kolejka Recorder i weryfikacja PNG.
 - Testy EditMode w pakiecie oraz niezależne testy kontraktu repozytorium.
 
-Przepływ: queue asset → scena → Play Mode → profil i alternatywne renderery → Recorder → obrazy w Recordings → receipt JSON. Kolejne uruchomienie pomija ujęcia tylko po weryfikacji kompletu. Próby zachowywane w odrębnych katalogach; brak modyfikacji transformacji źródeł.
+Przepływ: queue asset → scena → Play Mode → profil i alternatywne renderery → Recorder → obrazy w renders → receipt JSON. Kolejne uruchomienie pomija ujęcia tylko po weryfikacji kompletu. Próby zachowywane w odrębnych katalogach; brak modyfikacji transformacji źródeł.
 
 [Komponenty](docs/architecture/components.md), [przepływ](docs/architecture/data-flow.md), [dystrybucja](docs/architecture/distribution.md), [kontrakty](docs/contracts.md). Status: implementacja rozwojowa; rzeczywisty import, wynik renderowania i wydanie niezweryfikowane.

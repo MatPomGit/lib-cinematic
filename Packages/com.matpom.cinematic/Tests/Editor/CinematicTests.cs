@@ -39,17 +39,18 @@ namespace MatPom.Cinematic.Editor.Tests
         public void SequenceRequiresContiguousDecodableFramesAndMatchingReceipt()
         {
             WriteFrame(0);
-            Assert.Throws<InvalidDataException>(() => FrameSequence.Seal(directory, "test", 2, 4, 4));
+            Assert.Throws<InvalidDataException>(() => FrameSequence.Seal(directory, "test", 2, 4, 4, 30));
             WriteFrame(2);
-            Assert.Throws<InvalidDataException>(() => FrameSequence.Seal(directory, "test", 2, 4, 4));
+            Assert.Throws<InvalidDataException>(() => FrameSequence.Seal(directory, "test", 2, 4, 4, 30));
             File.Delete(Path.Combine(directory, "frame_0002.png"));
             WriteFrame(1);
-            FrameSequence.Seal(directory, "test", 2, 4, 4);
-            Assert.IsTrue(FrameSequence.Verify(directory, "test", 2, 4, 4));
-            Assert.IsFalse(FrameSequence.Verify(directory, "different", 2, 4, 4));
-            Assert.IsFalse(FrameSequence.Verify(directory, "test", 2, 8, 4));
+            FrameSequence.Seal(directory, "test", 2, 4, 4, 30);
+            Assert.IsTrue(FrameSequence.Verify(directory, "test", 2, 4, 4, 30));
+            Assert.IsFalse(FrameSequence.Verify(directory, "test", 2, 4, 4, 24));
+            Assert.IsFalse(FrameSequence.Verify(directory, "different", 2, 4, 4, 30));
+            Assert.IsFalse(FrameSequence.Verify(directory, "test", 2, 8, 4, 30));
             File.WriteAllText(Path.Combine(directory, "frame_0001.png"), "damaged");
-            Assert.IsFalse(FrameSequence.Verify(directory, "test", 2, 4, 4));
+            Assert.IsFalse(FrameSequence.Verify(directory, "test", 2, 4, 4, 30));
         }
 
         [Test]

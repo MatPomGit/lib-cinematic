@@ -20,12 +20,14 @@ namespace MatPom.Cinematic.Editor
         static RecorderControllerSettings controllerSettings;
         static ImageRecorderSettings imageSettings;
         static QualityScope quality;
+        static PlayableDirector director;
+        static int readyFrame;
         static string Get(string name) => SessionState.GetString(Key + name, "");
         static void Set(string name, string value) => SessionState.SetString(Key + name, value);
         static int Index { get => SessionState.GetInt(Key + "index", 0); set => SessionState.SetInt(Key + "index", value); }
         public static bool Running => Get("queue") != "";
         public static string Status => Get("status");
-        public static string OutputRoot => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Recordings"));
+        public static string OutputRoot => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "renders"));
         static RenderQueue Queue => AssetDatabase.LoadAssetAtPath<RenderQueue>(Get("queue"));
 
         [Serializable] class SavedScene { public string path; public bool isLoaded, isActive; }
@@ -36,7 +38,7 @@ namespace MatPom.Cinematic.Editor
             EditorApplication.playModeStateChanged += OnPlayMode;
             EditorApplication.update += Tick;
             // A recompile during capture must not silently restart a live recording.
-            if (Running && Get("phase") == "capturing")
+            if (Running && (Get("phase") == "capturing" || Get("phase") == "warming"))
                 EditorApplication.delayCall += () => Abort("Capture interrupted by script reload.");
         }
 
@@ -55,6 +57,7 @@ namespace MatPom.Cinematic.Editor
                     !Regex.IsMatch(shot.id, @"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$") ||
                     !names.Add(shot.id) || !shot.scene || !queue.profiles.Get(shot.mode) ||
                     shot.frames < 1 || shot.fps < 1 || shot.fps > 120 ||
+                    shot.warmupFrames < 0 || shot.warmupFrames > 120 ||
                     shot.width < 1 || shot.height < 1 || shot.width > 8192 || shot.height > 8192)
                     throw new ArgumentException("Invalid or duplicate shot configuration.");
             }
@@ -78,11 +81,15 @@ namespace MatPom.Cinematic.Editor
                 .Select(x => Hash128.Compute(File.ReadAllText(x)).ToString()));
             var manifest = File.ReadAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Packages", "manifest.json")));
             var lockPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Packages", "packages-lock.json"));
-            return Hash128.Compute(Application.unityVersion + "|" + settings + "|" + manifest + "|" +
+            return Hash128.Compute(Application.unityVersion + "|" + SystemInfo.graphicsDeviceType + "|" +
+                SystemInfo.graphicsDeviceName + "|" + SystemInfo.graphicsDeviceVersion + "|" +
+                SystemInfo.operatingSystem + "|" + settings + "|" + manifest + "|" +
                 (File.Exists(lockPath) ? File.ReadAllText(lockPath) : "") + "|" +
                 AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(shot.scene)) + "|" +
                 AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(queue.profiles)) + "|" +
-                JsonUtility.ToJson(shot) + "|recorder-5.1.8|v1").ToString();
+                shot.id + "|" + AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(shot.scene)) + "|" +
+                shot.mode + "|" + shot.frames + "|" + shot.fps + "|" + shot.width + "|" + shot.height +
+                "|" + shot.warmupFrames + "|recorder-5.1.8|v1").ToString();
         }
 
         static void Next()
@@ -99,7 +106,7 @@ namespace MatPom.Cinematic.Editor
                     var root = Path.Combine(OutputRoot, AssetDatabase.AssetPathToGUID(Get("queue")), shot.id, fingerprint);
                     Directory.CreateDirectory(root);
                     if (Directory.GetDirectories(root, "attempt-*").Any(dir =>
-                        FrameSequence.Verify(dir, fingerprint, shot.frames, shot.width, shot.height)))
+                        FrameSequence.Verify(dir, fingerprint, shot.frames, shot.width, shot.height, shot.fps)))
                     {
                         Index++;
                         continue;
@@ -133,7 +140,11 @@ namespace MatPom.Cinematic.Editor
                     Set("phase", "aborted");
                     Set("status", "Capture stopped before completion.");
                 }
-                Cleanup();
+                if (!Cleanup())
+                {
+                    Set("phase", "aborted");
+                    Set("status", "Recorder or quality cleanup failed; attempt not sealed.");
+                }
             }
             else if (change == PlayModeStateChange.EnteredEditMode)
             {
@@ -142,7 +153,7 @@ namespace MatPom.Cinematic.Editor
                     try
                     {
                         var shot = Queue.shots[Index];
-                        FrameSequence.Seal(Get("attempt"), Get("fingerprint"), shot.frames, shot.width, shot.height);
+                        FrameSequence.Seal(Get("attempt"), Get("fingerprint"), shot.frames, shot.width, shot.height, shot.fps);
                         Index++;
                         Set("phase", "next");
                         EditorApplication.delayCall += Next;
@@ -162,11 +173,25 @@ namespace MatPom.Cinematic.Editor
             if (directors.Length > 1 || directors.Any(d => d.playOnAwake))
                 throw new InvalidOperationException("Use zero or one PlayableDirector with Play On Awake disabled.");
             if (!Camera.main) throw new InvalidOperationException("Assign an active MainCamera.");
-            if (directors.Length == 1)
+            director = directors.SingleOrDefault();
+            if (director)
             {
-                directors[0].time = 0;
-                directors[0].Evaluate();
-                directors[0].timeUpdateMode = DirectorUpdateMode.GameTime;
+                director.timeUpdateMode = DirectorUpdateMode.GameTime;
+                director.time = 0;
+                director.Evaluate();
+                director.Pause();
+            }
+            readyFrame = Time.frameCount + shot.warmupFrames;
+            Set("phase", "warming");
+        }
+
+        static void StartRecorder()
+        {
+            var shot = Queue.shots[Index];
+            if (director)
+            {
+                director.time = 0;
+                director.Evaluate();
             }
             imageSettings = ScriptableObject.CreateInstance<ImageRecorderSettings>();
             imageSettings.Enabled = true;
@@ -188,15 +213,21 @@ namespace MatPom.Cinematic.Editor
             controller = new RecorderController(controllerSettings);
             controller.PrepareRecording();
             if (!controller.StartRecording()) throw new InvalidOperationException("Recorder failed to start.");
-            if (directors.Length == 1) directors[0].Play();
+            if (director) director.Play();
             Set("phase", "capturing");
         }
 
         static void Tick()
         {
-            if (!Running || Get("phase") != "capturing" || controller == null) return;
+            if (!Running || !EditorApplication.isPlaying) return;
             try
             {
+                if (Get("phase") == "warming" && Time.frameCount >= readyFrame)
+                {
+                    StartRecorder();
+                    return;
+                }
+                if (Get("phase") != "capturing" || controller == null) return;
                 if (!controller.IsRecording())
                 {
                     Set("phase", "verify");
@@ -213,36 +244,49 @@ namespace MatPom.Cinematic.Editor
 
         static void Abort(string message)
         {
+            if (!Running) return;
             Set("phase", "aborted");
             Set("status", message);
             if (EditorApplication.isPlayingOrWillChangePlaymode) EditorApplication.ExitPlaymode();
             else Finish(message);
         }
 
-        static void Cleanup()
+        static bool Cleanup()
         {
-            try { if (controller != null && controller.IsRecording()) controller.StopRecording(); }
-            finally
+            var ok = true;
+            void Attempt(Action action)
             {
-                controller = null;
-                if (imageSettings) UnityEngine.Object.DestroyImmediate(imageSettings);
-                if (controllerSettings) UnityEngine.Object.DestroyImmediate(controllerSettings);
-                imageSettings = null; controllerSettings = null;
-                quality?.Dispose(); quality = null;
+                try { action(); }
+                catch (Exception ex) { ok = false; Debug.LogException(ex); }
             }
+
+            Attempt(() => { if (controller != null && controller.IsRecording()) controller.StopRecording(); });
+            controller = null;
+            Attempt(() => { if (imageSettings) UnityEngine.Object.DestroyImmediate(imageSettings); });
+            Attempt(() => { if (controllerSettings) UnityEngine.Object.DestroyImmediate(controllerSettings); });
+            imageSettings = null;
+            controllerSettings = null;
+            Attempt(() => { quality?.Dispose(); });
+            quality = null;
+            director = null;
+            return ok;
         }
 
         static void Finish(string message)
         {
-            try { Cleanup(); }
+            try { if (!Cleanup()) message += " Cleanup failed; inspect Console."; }
             finally
             {
                 var savedScenes = Get("scenes");
                 Set("queue", ""); Set("phase", ""); Set("scenes", "");
                 Set("status", message);
-                if (savedScenes != "") EditorSceneManager.RestoreSceneManagerSetup(
-                    JsonUtility.FromJson<SavedScenes>(savedScenes).scenes.Select(s => new SceneSetup
-                        { path = s.path, isLoaded = s.isLoaded, isActive = s.isActive }).ToArray());
+                try
+                {
+                    if (savedScenes != "") EditorSceneManager.RestoreSceneManagerSetup(
+                        JsonUtility.FromJson<SavedScenes>(savedScenes).scenes.Select(s => new SceneSetup
+                            { path = s.path, isLoaded = s.isLoaded, isActive = s.isActive }).ToArray());
+                }
+                catch (Exception ex) { Set("status", message + " Scene restore failed."); Debug.LogException(ex); }
                 Debug.Log("[Cinematic] " + message);
             }
         }

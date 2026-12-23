@@ -58,18 +58,24 @@ namespace MatPom.Cinematic.Editor
             disposed = true;
             AssemblyReloadEvents.beforeAssemblyReload -= Dispose;
             EditorApplication.quitting -= Dispose;
-            foreach (var item in previousVisibility)
-                if (item.Key) item.Key.forceRenderingOff = item.Value;
-            var currentLevel = QualitySettings.GetQualityLevel();
             try
             {
-                if (currentLevel != originalLevel) QualitySettings.SetQualityLevel(originalLevel);
-                QualitySettings.renderPipeline = previous;
+                foreach (var item in previousVisibility)
+                    if (item.Key) item.Key.forceRenderingOff = item.Value;
             }
             finally
             {
-                if (currentLevel != originalLevel) QualitySettings.SetQualityLevel(currentLevel);
-                active = null;
+                var currentLevel = QualitySettings.GetQualityLevel();
+                try
+                {
+                    if (currentLevel != originalLevel) QualitySettings.SetQualityLevel(originalLevel);
+                    QualitySettings.renderPipeline = previous;
+                }
+                finally
+                {
+                    try { if (currentLevel != originalLevel) QualitySettings.SetQualityLevel(currentLevel); }
+                    finally { active = null; }
+                }
             }
         }
     }
