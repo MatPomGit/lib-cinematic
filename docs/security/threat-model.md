@@ -1,16 +1,10 @@
-# Model zagrożeń biblioteki
+# Model zagrożeń
 
-**Status: NOT_ASSESSED.** Lista pytań nie stanowi potwierdzonej oceny.
+Stan: analiza projektowa; testy Unity oczekują odbioru.
 
-| Obszar | Ryzyko | Weryfikacja |
-| --- | --- | --- |
-| Publiczne API | Niepoprawne wejścia, błędy typów i jednostek | Walidacja i testy negatywne |
-| SDK i zależności | Podmiana, podatności, konflikty licencji | Pinned versions, audyt, SBOM |
-| I/O i transport | Ujawnienie danych, nadmierny dostęp | Minimalne uprawnienia, testy |
-| Aparatura | Niezgodny SDK, błędy interpretacji | Kontrakt sprzętu, test fizyczny |
-| Registry i release | Fałszywy artefakt, brak integralności | SHA, hash, izolowany build |
-| GitHub Pages | Publikacja `docs/`, promptów i sekretów | Osobne `pages/`, allowlista i review |
-
-Po rozpoczęciu implementacji zapisz aktywa, granice zaufania, scenariusz, prawdopodobieństwo, skutek, kontrolę, dowód i ryzyko rezydualne. Nie deklaruj testu `PASS`, gdy nie był wykonany.
-
-Zobacz [SECURITY](../../SECURITY.md), [przepływy](../architecture/data-flow.md), [łańcuch dostaw](supply-chain.md).
+- Kolizja nazw i nadpisanie nagrań: jawne identyfikatory ujęć, nowe katalogi attempts, brak automatycznego usuwania.
+- Niekompletny lub uszkodzony eksport: dekodowanie obrazu, wymiary, numeracja i SHA-256; nie jest to podpis kryptograficzny ani ochrona przed świadomą podmianą receipt.
+- Utrata stanu sceny: wymagane zapisanie scen, zakres jakości i jawne przywrócenie ustawień; zachowanie po awarii procesu wymaga kontroli.
+- Nieufne projekty, sceny i skrypty użytkownika mogą wykonywać kod w Unity. Nie używać niezaufanych assetów na stałym runnerze.
+- Nagrania lokalne, bez automatycznej publikacji; prawa do scen i assetów są odpowiedzialnością autora projektu.
+- Łańcuch dostaw i koszt publikacji: [kontrole](supply-chain.md). Testy i wydanie wymagają oddzielnych dowodów.

@@ -1,9 +1,9 @@
-# Macierz zgodności
+# Zgodność
 
-Dokumentuj tylko testy **rzeczywiście wykonane**. Rozdziel `SUPPORTED`, `EXPERIMENTAL`, `UNSUPPORTED`, `NOT_RUN`.
+| Środowisko docelowe | Status |
+| --- | --- |
+| Unity 6000.7, Windows, URP, Recorder 5.1.8 | NOT_RUN |
+| GPU, nagrywanie PNG, faktyczna jakość obrazu | NOT_RUN |
+| HDRP, inne wersje Unity i platformy Player | poza zakresem walidacji |
 
-| Środowisko | Wersja | Test / artefakt | Status |
-| --- | --- | --- | --- |
-| REPLACE_PLATFORM | REPLACE_VERSION | brak | NOT_RUN |
-
-Uwzględnij OS, runtime, urządzenie, GPU/CPU, Unity URP/HDRP, Web i Android, jeżeli dotyczą.
+Pakiet jest narzędziem edytora. Nie obiecuje ray tracingu, path tracingu ani akumulacji dostępnej w HDRP.

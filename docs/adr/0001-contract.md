@@ -1,7 +1,3 @@
-# ADR-0001: kanoniczny właściciel komponentu
+# ADR-0001: jeden pakiet UPM
 
-Status: proposed
-
-Decyzja: repozytorium przechowuje oryginalny kod oraz aktualne publiczne kontrakty. Repozytoria manuskryptowe odwołują się do niego przez wersjonowane zależności.
-
-Konsekwencje: brak dublowania kodu, konieczność kontroli kompatybilności i niezmiennych wydań.
+Decyzja: biblioteka przechowuje oryginalny kod. Odbiorcy instalują go przez przypięty Git SHA. Profile URP, zasoby scen i gotowe kolejki należą do konsumenta; brak kopiowania biblioteki i niejawnych aktualizacji.

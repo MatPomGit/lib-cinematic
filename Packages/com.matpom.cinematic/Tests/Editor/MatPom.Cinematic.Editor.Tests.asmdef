@@ -1,0 +1,14 @@
+{
+  "name": "MatPom.Cinematic.Editor.Tests",
+  "references": [
+    "MatPom.Cinematic",
+    "MatPom.Cinematic.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}
