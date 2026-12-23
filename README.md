@@ -18,4 +18,4 @@ python -m unittest discover -s tests -v
 
 Pakiet w `Packages/com.matpom.cinematic`. Wymagany test importu, kompilacji, EditMode oraz eksportu na GPU w Unity 6.7. Nie opublikowano wydania ani witryny. [Architektura](ARCHITECTURE.md) i [polityka wydań](docs/releases.md).
 
-[Standard modeli 3D i automatyczna adaptacja](docs/models.md): klasy S/A/M/V, wsadowe przygotowanie prefabów i raportów bez nadpisywania źródeł.
+Modele i ich automatyczna adaptacja należą do osobnej biblioteki [lib-assets](https://github.com/MatPomGit/lib-assets); tutaj pozostają narzędzia renderowania i obsługi scen.

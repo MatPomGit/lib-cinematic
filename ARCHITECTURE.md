@@ -10,4 +10,4 @@ Przepływ: queue asset → scena → Play Mode → profil i alternatywne rendere
 
 [Komponenty](docs/architecture/components.md), [przepływ](docs/architecture/data-flow.md), [dystrybucja](docs/architecture/distribution.md), [kontrakty](docs/contracts.md). Status: implementacja rozwojowa; rzeczywisty import, wynik renderowania i wydanie niezweryfikowane.
 
-ModelIntake (Editor): ModelImporter → raport geometrii i zasobów → zagnieżdżony prefab → intake.json. Nie generuje rigów ani nie zmienia źródeł. [Standard](docs/models.md).
+Import i standard modeli 3D są utrzymywane w [lib-assets](https://github.com/MatPomGit/lib-assets). Pakiet cinematic nie zależy od importera; oba pakiety łączy projekt odbiorcy.

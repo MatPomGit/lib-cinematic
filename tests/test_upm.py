@@ -39,14 +39,6 @@ class PackageContract(unittest.TestCase):
                 self.assertEqual(["Editor"], definition["includePlatforms"])
         self.assertTrue((self.package / "LICENSE.md").is_file())
 
-    def test_model_intake_contract_and_editor_boundary(self):
-        api = json.loads((ROOT / "config/api.json").read_text())
-        self.assertIn("MatPom.Cinematic.Editor.ModelIntake.PrepareInbox", api["public_entrypoints"])
-        self.assertIn("model intake JSON schema 1", api["serialization_contracts"])
-        self.assertTrue((self.package / "Editor/ModelIntake.cs").is_file())
-        self.assertTrue((self.package / "Tests/Editor/ModelIntakeTests.cs").is_file())
-        self.assertTrue((ROOT / "docs/models.md").is_file())
-
     def test_documentation_is_bounded(self):
         self.assertLessEqual(len((self.package / "README.md").read_text()), 10000)
         self.assertTrue((self.package / "Tests/Editor/CinematicTests.cs").is_file())
