@@ -13,11 +13,15 @@
     "MatPom.Cinematic.Editor.QueueRunner.Start",
     "MatPom.Cinematic.Editor.QueueRunner.Stop",
     "MatPom.Cinematic.Editor.FrameSequence.Seal",
-    "MatPom.Cinematic.Editor.FrameSequence.Verify"
+    "MatPom.Cinematic.Editor.FrameSequence.Verify",
+    "MatPom.Cinematic.Editor.ModelIntake.PrepareInbox",
+    "MatPom.Cinematic.Editor.ModelIntake.PrepareSelection",
+    "MatPom.Cinematic.Editor.ModelIntake.Prepare"
   ],
   "serialization_contracts": [
     "render queue asset via Unity serialization",
-    "PNG receipt schema 1 with per-frame SHA-256"
+    "PNG receipt schema 1 with per-frame SHA-256",
+    "model intake JSON schema 1"
   ],
   "breaking_change_policy": "major_version_with_migration_guide",
   "deprecation_policy": "documented_before_removal",

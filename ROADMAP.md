@@ -49,3 +49,5 @@ Zaznacz `[x]` wyłącznie po potwierdzeniu kryterium, dodając na końcu ` | evi
 ## Najbliższe prace
 
 M2–M3: odbiór importu Unity 6.7, uruchomienie profili, sceny i krótkiej sekwencji PNG; przerwanie i wznowienie. M4–M5: test odbiorcy unity-studio, render wysokiej rozdzielczości na Windows/GPU; weryfikacja licencji. M6–M7: niezależny review, dopiero potem autoryzowane wydanie. Brak wykonanych testów Unity nie jest potwierdzeniem kryteriów.
+
+Odbiór modeli: import FBX/OBJ z własnymi materiałami, poprawna skala i pivoty, ponowny import po zmianie zależności, brak nadpisania wersji i testy animacji artystycznych. Funkcja ModelIntake oczekuje weryfikacji Unity.

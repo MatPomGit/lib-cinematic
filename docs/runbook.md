@@ -9,3 +9,5 @@
 Pierwszy odbiór: czysty import pakietu, EditMode, scena z kamerą i trzy klatki 320×180; następnie ponowienie kolejki, kontrolowane uszkodzenie pliku i odtworzenie ujęcia. Stop podczas rejestracji, powrót do sceny i profilu. Przetestuj zdjęcie oraz docelową rozdzielczość na GPU. Brak wykonania tych testów: NOT_RUN.
 
 Wycofanie: przypnij wcześniejszy SHA w manifest.json projektu konsumenta; nie usuwa to zapisanych nagrań. Wydanie wymaga osobnego odbioru i zgody.
+
+Import modeli: umieść je w Assets/ModelInbox lub wybierz pliki/foldery. Tools > Cinematic > Models > Prepare Inbox/Selection tworzy prefaby i raporty. [Standard modeli](models.md) opisuje dalszy odbiór.
