@@ -101,31 +101,31 @@ namespace MatPom.Cinematic.Editor.Tests
         [Test]
         public void ScenePreflightRejectsMissingDuplicateOrOffscreenCamera()
         {
-            var original = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(
-                UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,
-                UnityEditor.SceneManagement.NewSceneMode.Additive);
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
             try
             {
-                UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
                 var shot = new RenderShot { id = "test-preflight" };
                 Assert.IsFalse(QueueValidation.CheckScene(scene, shot).Valid);
                 var camera = new GameObject("Camera") { tag = "MainCamera" };
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(camera, scene);
                 var cam = camera.AddComponent<Camera>();
                 Assert.IsTrue(QueueValidation.CheckScene(scene, shot).Valid);
                 cam.targetDisplay = 1;
                 Assert.IsFalse(QueueValidation.CheckScene(scene, shot).Valid);
                 cam.targetDisplay = 0;
                 var duplicate = new GameObject("Duplicate") { tag = "MainCamera" };
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(duplicate, scene);
                 duplicate.AddComponent<Camera>();
                 Assert.IsFalse(QueueValidation.CheckScene(scene, shot).Valid);
                 UnityEngine.Object.DestroyImmediate(duplicate);
 
                 var director = new GameObject("Director").AddComponent<UnityEngine.Playables.PlayableDirector>();
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(director.gameObject, scene);
                 director.playOnAwake = false;
                 Assert.IsFalse(QueueValidation.CheckScene(scene, shot).Valid);
                 UnityEngine.Object.DestroyImmediate(director.gameObject);
                 var particle = new GameObject("Particle").AddComponent<ParticleSystem>();
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(particle.gameObject, scene);
                 var main = particle.main;
                 main.playOnAwake = true;
                 var report = QueueValidation.CheckScene(scene, shot);
@@ -134,9 +134,7 @@ namespace MatPom.Cinematic.Editor.Tests
             }
             finally
             {
-                if (original.IsValid() && original.isLoaded)
-                    UnityEngine.SceneManagement.SceneManager.SetActiveScene(original);
-                UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
             }
         }
 
