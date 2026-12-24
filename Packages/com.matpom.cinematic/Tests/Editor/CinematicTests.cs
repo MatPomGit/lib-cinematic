@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Security.Cryptography;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -28,7 +29,9 @@ namespace MatPom.Cinematic.Editor.Tests
             var texture = new Texture2D(4, 4);
             try
             {
-                texture.SetPixels(new Color[16]);
+                var pixels = new Color[16];
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = index % 2 == 0 ? Color.red : Color.blue;
+                texture.SetPixels(pixels);
                 texture.Apply();
                 File.WriteAllBytes(Path.Combine(directory, $"frame_{index:0000}.png"), texture.EncodeToPNG());
             }
@@ -59,6 +62,37 @@ namespace MatPom.Cinematic.Editor.Tests
             Assert.IsFalse(FrameSequence.Verify(directory, "test", 2, 8, 4, 30));
             File.WriteAllText(Path.Combine(directory, "frame_0001.png"), "damaged");
             Assert.IsFalse(FrameSequence.Verify(directory, "test", 2, 4, 4, 30));
+        }
+
+        [Test]
+        public void ReadVerifiedReturnsOrderedHashesAndRejectsBadReceipt()
+        {
+            WriteFrame(1);
+            WriteFrame(0);
+            FrameSequence.Seal(directory, "source", 2, 4, 4, 24);
+
+            string HashFrame(int index)
+            {
+                using var sha = SHA256.Create();
+                byte[] bytes = File.ReadAllBytes(Path.Combine(directory, $"frame_{index:0000}.png"));
+                return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
+            }
+
+            string first = HashFrame(0), second = HashFrame(1);
+            Assert.AreNotEqual(first, second);
+            var result = FrameSequence.ReadVerified(directory);
+            Assert.AreEqual(("source", 2, 4, 4, 24), (result.fingerprint, result.frames, result.width, result.height, result.fps));
+            CollectionAssert.AreEqual(new[] { first, second }, result.hashes);
+
+            string receiptPath = Path.Combine(directory, "receipt.json");
+            string receipt = File.ReadAllText(receiptPath);
+            File.WriteAllText(receiptPath, receipt.Replace(first, second));
+            Assert.IsFalse(FrameSequence.Verify(directory, "source", 2, 4, 4, 24));
+            Assert.Throws<InvalidDataException>(() => FrameSequence.ReadVerified(directory));
+
+            File.WriteAllText(receiptPath, "{}");
+            Assert.IsFalse(FrameSequence.Verify(directory, "source", 2, 4, 4, 24));
+            Assert.Throws<InvalidDataException>(() => FrameSequence.ReadVerified(directory));
         }
 
         [Test]

@@ -66,7 +66,7 @@ namespace MatPom.Cinematic.Editor
 
         public static void Seal(string directory, string fingerprint, int frames, int width, int height, int fps)
         {
-            if (frames < 1 || width < 1 || height < 1 || fps < 1 || fps > 120 || string.IsNullOrEmpty(fingerprint))
+            if (!ValidParameters(fingerprint, frames, width, height, fps))
                 throw new ArgumentException("Invalid sequence parameters.");
             var receipt = new Receipt
             {
@@ -83,7 +83,7 @@ namespace MatPom.Cinematic.Editor
         public static (string fingerprint, int frames, int width, int height, int fps, string[] hashes) ReadVerified(string directory)
         {
             var stored = JsonUtility.FromJson<Receipt>(File.ReadAllText(Path.Combine(directory, ReceiptName)));
-            if (stored == null || !Verify(directory, stored.fingerprint, stored.frames, stored.width, stored.height, stored.fps))
+            if (stored == null || !VerifyReceipt(directory, stored, stored.fingerprint, stored.frames, stored.width, stored.height, stored.fps))
                 throw new InvalidDataException("Source sequence failed verification.");
             return (stored.fingerprint, stored.frames, stored.width, stored.height, stored.fps, stored.files.Select(frame => frame.sha256).ToArray());
         }
@@ -92,8 +92,19 @@ namespace MatPom.Cinematic.Editor
         {
             try
             {
-                if (frames < 1 || width < 1 || height < 1 || fps < 1 || fps > 120 || string.IsNullOrEmpty(fingerprint)) return false;
+                if (!ValidParameters(fingerprint, frames, width, height, fps)) return false;
                 var stored = JsonUtility.FromJson<Receipt>(File.ReadAllText(Path.Combine(directory, ReceiptName)));
+                return VerifyReceipt(directory, stored, fingerprint, frames, width, height, fps);
+            }
+            catch (Exception ex) when (IsVerificationFailure(ex)) { return false; }
+        }
+
+        // Verify exactly the receipt snapshot supplied by the caller.
+        static bool VerifyReceipt(string directory, Receipt stored, string fingerprint, int frames, int width, int height, int fps)
+        {
+            try
+            {
+                if (!ValidParameters(fingerprint, frames, width, height, fps)) return false;
                 if (stored == null || stored.schema != 1 || stored.fingerprint != fingerprint ||
                     stored.frames != frames || stored.width != width || stored.height != height || stored.fps != fps ||
                     stored.files == null) return false;
@@ -101,8 +112,14 @@ namespace MatPom.Cinematic.Editor
                 return actual.Length == stored.files.Length && actual.Zip(stored.files,
                     (a, b) => b != null && a.name == b.name && a.sha256 == b.sha256 && a.bytes == b.bytes).All(x => x);
             }
-            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException ||
-                                       ex is UnauthorizedAccessException || ex is UnityException) { return false; }
+            catch (Exception ex) when (IsVerificationFailure(ex)) { return false; }
         }
+
+        static bool ValidParameters(string fingerprint, int frames, int width, int height, int fps)
+            => frames >= 1 && width >= 1 && height >= 1 && fps >= 1 && fps <= 120 && !string.IsNullOrEmpty(fingerprint);
+
+        static bool IsVerificationFailure(Exception ex)
+            => ex is IOException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException ||
+               ex is UnauthorizedAccessException || ex is UnityException;
     }
 }

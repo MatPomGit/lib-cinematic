@@ -8,4 +8,4 @@ Bazowy test konsumenta: 5/5 EditMode PASS na Unity 6000.7.1f1 (Linux/llvmpipe). 
 
 Regresja Windows: szablon nazwy klatki z tokenem Recorder nie jest przekazywany do funkcji łączenia ścieżek. Test EditMode sprawdza poprawny szablon ze spacjami; rzeczywisty render i receipt pozostają osobnym odbiorem.
 
-Kandydat 0.2.0: cztery nowe przypadki EditMode (trzy ogniskowe i kopia profilu). Faktyczny import nowej zależności URP, testy Unity i odbiór obrazu: NOT_RUN do czasu konsumenckiego przebiegu.
+Kandydat 0.2.0: Cinematic 10/10 EditMode PASS na Unity 6000.7.1f1 (Linux/llvmpipe), pin `a0185ec`; [log konsumenta](https://github.com/MatPomGit/unity-studio/actions/runs/51660017546). Nowy test ReadVerified obejmuje dwie różne klatki i uszkodzony receipt; wymaga odbioru na aktualnym pinie. Odbiór Windows/GPU pozostaje NOT_RUN.
