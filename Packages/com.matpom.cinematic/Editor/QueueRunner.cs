@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using UnityEditor;
 using UnityEditor.Recorder;
 using UnityEditor.Recorder.Input;
@@ -8,6 +9,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
+
+[assembly: InternalsVisibleTo("MatPom.Cinematic.Editor.Tests")]
 
 namespace MatPom.Cinematic.Editor
 {
@@ -219,6 +222,10 @@ namespace MatPom.Cinematic.Editor
             Set("phase", "warming");
         }
 
+        // A Recorder wildcard is a template, not a filesystem path segment.
+        internal static string FrameOutputTemplate(string attempt)
+            => Path.Combine(attempt, "frame_").Replace('\\', '/') + DefaultWildcard.Frame;
+
         static void StartRecorder()
         {
             var shot = CurrentShot(CurrentQueue());
@@ -231,7 +238,7 @@ namespace MatPom.Cinematic.Editor
             imageSettings.Enabled = true;
             imageSettings.OutputFormat = ImageRecorderSettings.ImageRecorderOutputFormat.PNG;
             imageSettings.CaptureAlpha = false;
-            imageSettings.OutputFile = Path.Combine(Get("attempt"), "frame_" + DefaultWildcard.Frame);
+            imageSettings.OutputFile = FrameOutputTemplate(Get("attempt"));
             imageSettings.imageInputSettings = new GameViewInputSettings
             {
                 OutputWidth = shot.width, OutputHeight = shot.height
@@ -268,7 +275,7 @@ namespace MatPom.Cinematic.Editor
                     EditorApplication.ExitPlaymode();
                 }
             }
-            catch (Exception ex) { Abort(ex.Message); }
+            catch (Exception ex) { Debug.LogException(ex); Abort(ex.Message); }
         }
 
         public static void Stop()

@@ -39,6 +39,13 @@ class PackageContract(unittest.TestCase):
                 self.assertEqual(["Editor"], definition["includePlatforms"])
         self.assertTrue((self.package / "LICENSE.md").is_file())
 
+    def test_recorder_wildcard_is_not_a_filesystem_path_segment(self):
+        source = (self.package / "Editor/QueueRunner.cs").read_text()
+        self.assertIn('Path.Combine(attempt, "frame_")', source)
+        self.assertIn('+ DefaultWildcard.Frame;', source)
+        self.assertIn('imageSettings.OutputFile = FrameOutputTemplate(Get("attempt"));', source)
+        self.assertNotIn('"frame_" + DefaultWildcard.Frame)', source)
+
     def test_documentation_is_bounded(self):
         self.assertLessEqual(len((self.package / "README.md").read_text()), 10000)
         self.assertTrue((self.package / "Tests/Editor/CinematicTests.cs").is_file())

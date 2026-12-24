@@ -36,6 +36,14 @@ namespace MatPom.Cinematic.Editor.Tests
         }
 
         [Test]
+        public void RecorderTemplateKeepsWildcardOutsideFilesystemPathCombination()
+        {
+            string attempt = Path.Combine(directory, "attempt with spaces");
+            string expected = Path.Combine(attempt, "frame_").Replace('\\', '/') + "<Frame>";
+            Assert.That(QueueRunner.FrameOutputTemplate(attempt), Is.EqualTo(expected));
+        }
+
+        [Test]
         public void SequenceRequiresContiguousDecodableFramesAndMatchingReceipt()
         {
             WriteFrame(0);
