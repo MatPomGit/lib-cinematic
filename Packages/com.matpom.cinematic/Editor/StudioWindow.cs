@@ -3,6 +3,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.SceneTemplate;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace MatPom.Cinematic.Editor
 {
@@ -12,6 +14,11 @@ namespace MatPom.Cinematic.Editor
         [SerializeField] SceneTemplateAsset template;
         [SerializeField] RenderQueue queue;
         [SerializeField] CinematicMode mode;
+        [SerializeField] Camera lensCamera;
+        [SerializeField] Volume lensVolume;
+        [SerializeField] LensLook lensLook;
+        [SerializeField] float saturation = 1f, contrast = 1f;
+        Vector2 scroll;
         QualityScope preview;
         string preflightSummary = "";
         bool preflightValid;
@@ -35,6 +42,8 @@ namespace MatPom.Cinematic.Editor
 
         void OnGUI()
         {
+            using var scrolling = new EditorGUILayout.ScrollViewScope(scroll);
+            scroll = scrolling.scrollPosition;
             EditorGUILayout.LabelField("Preview", EditorStyles.boldLabel);
             using (new EditorGUI.DisabledScope(QueueRunner.Running || EditorApplication.isPlayingOrWillChangePlaymode))
             {
@@ -43,6 +52,12 @@ namespace MatPom.Cinematic.Editor
                 if (GUILayout.Button("Apply preview")) Run(() => { Restore(); preview = QualityScope.Apply(profiles, mode); });
                 if (GUILayout.Button("Restore")) Restore();
 
+                EditorGUILayout.Space();
+                EditorGUILayout.LabelField("Camera optics", EditorStyles.boldLabel);
+                lensCamera = (Camera)EditorGUILayout.ObjectField("Camera", lensCamera, typeof(Camera), true);
+                lensVolume = (Volume)EditorGUILayout.ObjectField("Volume", lensVolume, typeof(Volume), true);
+                lensLook = (LensLook)EditorGUILayout.EnumPopup("Look", lensLook);
+                if (GUILayout.Button("Apply lens and create volume copy")) Run(ApplyOptics);
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Scene templates", EditorStyles.boldLabel);
                 template = (SceneTemplateAsset)EditorGUILayout.ObjectField("Template", template, typeof(SceneTemplateAsset), false);
@@ -70,6 +85,24 @@ namespace MatPom.Cinematic.Editor
                 });
                 if (preflightSummary != "") EditorGUILayout.HelpBox(preflightSummary, preflightValid ? MessageType.Info : MessageType.Error);
                 if (GUILayout.Button("Render / resume")) Run(() => { Restore(); QueueRunner.Start(queue); });
+                EditorGUILayout.Space();
+                EditorGUILayout.LabelField("Finish recorded PNGs (SDR)", EditorStyles.boldLabel);
+                saturation = EditorGUILayout.Slider("Saturation", saturation, 0f, 2f);
+                contrast = EditorGUILayout.Slider("Contrast", contrast, 0.5f, 1.5f);
+                if (GUILayout.Button("Export grade to new folder")) Run(() =>
+                {
+                    var source = EditorUtility.OpenFolderPanel("Select a verified shot", QueueRunner.OutputRoot, "");
+                    if (string.IsNullOrEmpty(source)) return;
+                    try
+                    {
+                        var output = FrameFinishing.ExportGrade(source, saturation, contrast, (index, count) =>
+                            EditorUtility.DisplayCancelableProgressBar("Finish PNG sequence", $"Frame {index + 1} of {count}", (float)index / count));
+                        Debug.Log("Finished image sequence: " + output);
+                        EditorUtility.RevealInFinder(output);
+                    }
+                    catch (OperationCanceledException) { Debug.Log("Finishing cancelled; source sequence unchanged."); }
+                    finally { EditorUtility.ClearProgressBar(); }
+                });
             }
             using (new EditorGUI.DisabledScope(!QueueRunner.Running))
                 if (GUILayout.Button("Stop")) QueueRunner.Stop();
@@ -79,6 +112,28 @@ namespace MatPom.Cinematic.Editor
                 EditorUtility.RevealInFinder(QueueRunner.OutputRoot);
             }
             EditorGUILayout.HelpBox(QueueRunner.Status, MessageType.Info);
+        }
+
+        void ApplyOptics()
+        {
+            if (!lensCamera || lensCamera.orthographic || !lensVolume ||
+                EditorUtility.IsPersistent(lensCamera) || EditorUtility.IsPersistent(lensVolume) ||
+                lensCamera.gameObject.scene != lensVolume.gameObject.scene || lensVolume.HasInstantiatedProfile())
+                throw new InvalidOperationException("Select a perspective camera and a volume in the same scene using a shared profile.");
+            if (!lensCamera.TryGetComponent<UniversalAdditionalCameraData>(out var data))
+                throw new InvalidOperationException("Select a URP camera with Additional Camera Data.");
+            if (!lensVolume.isGlobal || !lensVolume.isActiveAndEnabled || lensVolume.weight <= 0f ||
+                (data.volumeLayerMask.value & (1 << lensVolume.gameObject.layer)) == 0)
+                throw new InvalidOperationException("Select an enabled global volume visible to this camera.");
+            var path = EditorUtility.SaveFilePanelInProject("Save independent lens profile", "Lens-" + lensLook, "asset", "Choose a new asset.");
+            if (string.IsNullOrEmpty(path)) return;
+            Restore();
+            var copy = CameraOptics.CreateProfileCopy(lensVolume.sharedProfile, path, lensLook);
+            Undo.RecordObjects(new UnityEngine.Object[] { lensCamera, lensVolume, data }, "Apply camera optics");
+            CameraOptics.ApplyLens(lensCamera, lensLook);
+            lensVolume.sharedProfile = copy;
+            data.renderPostProcessing = true;
+            EditorSceneManager.MarkSceneDirty(lensCamera.gameObject.scene);
         }
 
         static void Run(Action action)

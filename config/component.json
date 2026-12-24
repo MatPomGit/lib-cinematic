@@ -4,7 +4,7 @@
   "type": "lib",
   "component_id": "lib-cinematic",
   "display_name": "MatPom Cinematic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "release_status": "development",
   "owner": "MatPomGit",
   "license_spdx": "Apache-2.0",
@@ -19,6 +19,10 @@
     {
       "name": "com.unity.recorder",
       "version": "5.1.8"
+    },
+    {
+      "name": "com.unity.render-pipelines.universal",
+      "version": "17.7.0"
     }
   ],
   "peer_dependencies": [

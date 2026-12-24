@@ -80,6 +80,14 @@ namespace MatPom.Cinematic.Editor
             File.Move(temp, path);
         }
 
+        internal static (string fingerprint, int frames, int width, int height, int fps, string[] hashes) ReadVerified(string directory)
+        {
+            var stored = JsonUtility.FromJson<Receipt>(File.ReadAllText(Path.Combine(directory, ReceiptName)));
+            if (stored == null || !Verify(directory, stored.fingerprint, stored.frames, stored.width, stored.height, stored.fps))
+                throw new InvalidDataException("Source sequence failed verification.");
+            return (stored.fingerprint, stored.frames, stored.width, stored.height, stored.fps, stored.files.Select(frame => frame.sha256).ToArray());
+        }
+
         public static bool Verify(string directory, string fingerprint, int frames, int width, int height, int fps)
         {
             try

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Kandydat 0.2.0: fizyczne presety optyki, kopia profilu URP i lokalna obróbka SDR PNG z własnym receipt.
+
 - Naprawa szablonu nazw klatek Recorder na Windows: token numeru klatki dołączany po złożeniu ścieżki.
 
 - Kontrola scen zapisanych przed nagrywaniem, walidacja kamer/Timeline, ostrzeżenia preroll i wykrywanie zmian konfiguracji podczas rejestracji.
