@@ -93,7 +93,7 @@ namespace MatPom.Cinematic.Editor
                 return actual.Length == stored.files.Length && actual.Zip(stored.files,
                     (a, b) => b != null && a.name == b.name && a.sha256 == b.sha256 && a.bytes == b.bytes).All(x => x);
             }
-            catch (Exception ex) when (ex is IOException || ex is ArgumentException || ex is InvalidOperationException ||
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException ||
                                        ex is UnauthorizedAccessException || ex is UnityException) { return false; }
         }
     }
