@@ -3,7 +3,9 @@
   "rootNamespace": "MatPom.Cinematic.Editor",
   "references": [
     "MatPom.Cinematic",
-    "Unity.Recorder.Editor"
+    "Unity.Recorder.Editor",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [
     "Editor"

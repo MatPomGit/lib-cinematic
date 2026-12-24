@@ -1,6 +1,6 @@
 # ROADMAP
 
-Plan pierwszego stabilnego wydania, 2026-12-24. Stan źródła: UPM 0.1.0, Unity 6000.7.1f1. Właściciel profili, podglądu, Timeline i kolejki Recorder. Studio dostarcza sceny, kamery i assety URP.
+Plan pierwszego stabilnego wydania, 2026-12-24. Stan źródła: UPM 0.2.0, Unity 6000.7.1f1. Właściciel profili, podglądu, Timeline i kolejki Recorder. Studio dostarcza sceny, kamery i assety URP.
 
 Potwierdzono 5/5 testów EditMode w konsumenckim CI Studio na Linux/llvmpipe; wskazany pin 25986ea ma identyczne drzewo jak sprawdzony main. Odbiór Windows/GPU nie jest potwierdzony. Nie oznacza to wydania.
 
@@ -27,6 +27,8 @@ Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz 
 - [ ] M3.2 Jeden panel kolejki należy do lib-cinematic; Studio go udostępnia. Edytuj id, scenę, frames/FPS (od t=0), rozdzielczość i profil; MainCamera i opcjonalny PlayableDirector pochodzą ze sceny, wyjście `renders` jest odczytywalne. Nowe pola tylko po uzasadnionej potrzebie.
 - [ ] M3.3 Sprawdź Draft/LookDev/Film/Photo, jawne proxy oraz powrót do zapisanego układu scen i bazowego pipeline/rendererów także po błędzie. Ponowne aktywowanie nakładki Draft jest odrębną jawną akcją; nie zakładaj automatycznego odtworzenia.
 
+- [ ] M3.4 Zweryfikuj nowe presety optyki i publiczny odczyt receipt na dokładnym pinie w Studio; źródłowy profil i master PNG pozostają nietknięte, odbiór na neutralnym ujęciu.
+
 ## M4 Walidacja
 
 - [ ] M4.1 Na Andromedzie przygotuj neutralne ujęcie o rzeczywistej długości ≥10 s; zapisz 240 klatek 3840 × 2160 przy 24 FPS oraz zdjęcie 4K. Offline, bez wymogu realtime; nie wydłużaj krótkiego klipu przez hold.
@@ -51,5 +53,7 @@ Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz 
 ## Kierunek po MVP
 
 Po MVP oceń jakość antyaliasingu, cieni, oświetlenia i temporalnej stabilności na identycznych kadrach. EXR, dodatkowe próbkowanie lub ray/path tracing dopiero po osobnym prototypie z potwierdzonym wsparciem URP i mierzalnym zyskiem; żadne nie blokuje v1.0.
+
+Postprodukcja, modele ONNX, skalowanie i odszumianie należą do osobnego [lib-imaging](https://github.com/MatPomGit/lib-imaging); bez zależności Sentis w Cinematic.
 
 Publikacja tylko po odbiorze M6, prawach do dystrybucji i zgodzie właściciela.

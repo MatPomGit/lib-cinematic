@@ -1,6 +1,6 @@
 {
   "name": "com.matpom.cinematic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "MatPom Cinematic",
   "description": "Reusable film authoring, quality profiles and verified image sequence capture.",
   "unity": "6000.7",
@@ -9,6 +9,7 @@
     "name": "Mateusz Pomianek"
   },
   "dependencies": {
-    "com.unity.recorder": "5.1.8"
+    "com.unity.recorder": "5.1.8",
+    "com.unity.render-pipelines.universal": "17.7.0"
   }
 }

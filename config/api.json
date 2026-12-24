@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "com.matpom.cinematic",
-  "api_version": "0.1.0",
+  "api_version": "0.2.0",
   "stability": "experimental",
   "public_entrypoints": [
     "MatPom.Cinematic.ProxySet",
@@ -16,7 +16,12 @@
     "MatPom.Cinematic.Editor.FrameSequence.Verify",
     "MatPom.Cinematic.Editor.QueueValidation.Preflight",
     "MatPom.Cinematic.Editor.QueueValidation.CheckConfiguration",
-    "MatPom.Cinematic.Editor.QueueValidation.CheckScene"
+    "MatPom.Cinematic.Editor.QueueValidation.CheckScene",
+    "MatPom.Cinematic.Editor.LensLook",
+    "MatPom.Cinematic.Editor.CameraOptics.ApplyLens",
+    "MatPom.Cinematic.Editor.CameraOptics.ApplyLook",
+    "MatPom.Cinematic.Editor.CameraOptics.CreateProfileCopy",
+    "MatPom.Cinematic.Editor.FrameSequence.ReadVerified"
   ],
   "serialization_contracts": [
     "render queue asset via Unity serialization",
@@ -27,6 +32,7 @@
   "runtime_requirements": [
     "Unity Editor 6000.7",
     "Recorder 5.1.8",
-    "graphics-capable host for rendering"
+    "graphics-capable host for rendering",
+    "URP 17.7.0"
   ]
 }
