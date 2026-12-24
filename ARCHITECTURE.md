@@ -8,6 +8,6 @@ Pakiet Unity Package Manager (`Packages/com.matpom.cinematic`) jest jedynym wła
 
 Przepływ: queue asset → scena → Play Mode → profil i alternatywne renderery → Recorder → obrazy w renders → receipt JSON. Kolejne uruchomienie pomija ujęcia tylko po weryfikacji kompletu. Próby zachowywane w odrębnych katalogach; brak modyfikacji transformacji źródeł.
 
-[Komponenty](docs/architecture/components.md), [przepływ](docs/architecture/data-flow.md), [dystrybucja](docs/architecture/distribution.md), [kontrakty](docs/contracts.md). Status: implementacja rozwojowa; rzeczywisty import, wynik renderowania i wydanie niezweryfikowane.
+[Komponenty](docs/architecture/components.md), [przepływ](docs/architecture/data-flow.md), [dystrybucja](docs/architecture/distribution.md), [kontrakty](docs/contracts.md). Status: implementacja rozwojowa; bazowy import i EditMode w Linux potwierdzone; Recorder/Windows/GPU i wydanie niezweryfikowane.
 
 Import i standard modeli 3D są utrzymywane w [lib-assets](https://github.com/MatPomGit/lib-assets). Pakiet cinematic nie zależy od importera; oba pakiety łączy projekt odbiorcy.

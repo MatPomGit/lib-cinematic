@@ -4,12 +4,12 @@ Plan pierwszego stabilnego wydania, 2026-12-24. Stan źródła: UPM 0.1.0, Unity
 
 Potwierdzono 5/5 testów EditMode w konsumenckim CI Studio na Linux/llvmpipe; wskazany pin 25986ea ma identyczne drzewo jak sprawdzony main. Odbiór Windows/GPU nie jest potwierdzony. Nie oznacza to wydania.
 
-Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz [x] wyłącznie po potwierdzeniu i podaj dowód. Postęp: `python scripts/roadmap_progress.py`. [Wspólny plan Studio](https://github.com/MatPomGit/unity-studio/blob/main/ROADMAP.md). Bez duplikowania API ani zbędnych zależności.
+Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz [x] wyłącznie po potwierdzeniu i podaj dowód. Postęp: `python scripts/roadmap_progress.py` mierzy udział spełnionych kryteriów, nie nakład ani jakość. [Wspólny plan Studio](https://github.com/MatPomGit/unity-studio/blob/main/ROADMAP.md). Bez duplikowania API ani zbędnych zależności.
 
 ## M0 Koncepcja
 
 - [x] M0.1 Cel, odbiorca i granice pakietu opisane w README i architekturze. | evidence: https://github.com/MatPomGit/lib-cinematic/commit/d948cbcb1626ca56e0abed8978e9227a6fe1f99a
-- [ ] M0.2 Kryterium MVP: zapisane ujęcie 1920 × 1080, 24 klatki przy 24 FPS, kompletna sekwencja i powrót do podglądu.
+- [ ] M0.2 Zatwierdź kryterium MVP: 24 klatki 1920 × 1080 przy 24 FPS w neutralnym ujęciu i zdjęcie; kompletna sekwencja, przywrócony bazowy pipeline, renderery i układ scen.
 
 ## M1 Architektura
 
@@ -19,19 +19,19 @@ Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz 
 ## M2 MVP
 
 - [ ] M2.1 Uruchom preflight kolejki, krótki neutralny klip oraz zdjęcie w Windows/Unity 6000.7.1f1. Sprawdź liczbę, rozmiar i SHA-256 klatek.
-- [ ] M2.2 Przerwij ujęcie i ponów tylko niedokończone. Zmień źródło lub profil: kolejka ma odmówić użycia starego wyniku.
+- [ ] M2.2 Przerwij kolejkę co najmniej dwóch ujęć po zapieczętowaniu pierwszego i przed ukończeniem drugiego. Receipt/hash/mtime pierwszego bez zmian; drugie nagrywa się od początku w nowym katalogu. Zmienione źródło lub uszkodzony receipt wykluczają reuse.
 
 ## M3 Implementacja
 
 - [x] M3.1 Bazowy zestaw 5 testów Unity EditMode przechodzi w konsumenckim CI na Linux/llvmpipe. | evidence: https://github.com/MatPomGit/unity-studio/actions/runs/51492852111
-- [ ] M3.2 Uprość jeden panel ujęć: nazwa, kamera, Timeline, zakres, FPS, rozdzielczość, profil i lokalne wyjście; bez nowego systemu animacji.
-- [ ] M3.3 Sprawdź Draft/LookDev/Film/Photo, jawne proxy i odtwarzanie stanu także po błędzie; dodaj regresje przypadków negatywnych.
+- [ ] M3.2 Jeden panel kolejki należy do lib-cinematic; Studio go udostępnia. Edytuj id, scenę, frames/FPS (od t=0), rozdzielczość i profil; MainCamera i opcjonalny PlayableDirector pochodzą ze sceny, wyjście `renders` jest odczytywalne. Nowe pola tylko po uzasadnionej potrzebie.
+- [ ] M3.3 Sprawdź Draft/LookDev/Film/Photo, jawne proxy oraz powrót do zapisanego układu scen i bazowego pipeline/rendererów także po błędzie. Ponowne aktywowanie nakładki Draft jest odrębną jawną akcją; nie zakładaj automatycznego odtworzenia.
 
 ## M4 Walidacja
 
-- [ ] M4.1 Na Andromedzie zapisz 240 klatek 3840 × 2160 przy 24 FPS oraz zdjęcie 3840 × 2160, bez wymogu renderowania w czasie rzeczywistym.
+- [ ] M4.1 Na Andromedzie przygotuj neutralne ujęcie o rzeczywistej długości ≥10 s; zapisz 240 klatek 3840 × 2160 przy 24 FPS oraz zdjęcie 4K. Offline, bez wymogu realtime; nie wydłużaj krótkiego klipu przez hold.
 - [ ] M4.2 Zapisz czas/klatkę, dysk, VRAM, profil i środowisko. Zweryfikuj brak brakujących klatek, przerwanie, wznowienie i kontrolę wizualną.
-- [ ] M4.3 Sprawdź zależności, licencje i pochodzenie zasobów. Zachowaj dane prywatne lokalnie.
+- [ ] M4.3 Sprawdź zależności przechodnie, licencje, prawa do dystrybucji i pochodzenie zasobów; lokalne prawo użycia przed importem. Zachowaj dane prywatne lokalnie.
 
 ## M5 Użyteczność
 
@@ -40,12 +40,12 @@ Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz 
 
 ## M6 Stabilizacja
 
-- [ ] M6.1 Sprawdź stabilność publicznego API, SemVer, migrację danych i kompatybilność przypiętego konsumenta; bez zmian historycznych snapshotów.
-- [ ] M6.2 Zamknij rzeczywiste regresje, przeprowadź niezależny review i potwierdź dokładny HEAD.
+- [ ] M6.1 Czysta instalacja kandydata na dokładnym pinie w Studio; pełne adekwatne regresje, publiczne API, SemVer, migracja i kompatybilność od aktualnego pinu. Bez zmian historycznych snapshotów.
+- [ ] M6.2 Zamknij rzeczywiste regresje, przeprowadź niezależny review exact HEAD, audyt przechodnich zależności/licencji i przygotuj hash identyfikowalnego artefaktu przed wydaniem.
 
 ## M7 Wydanie stabilne
 
-- [ ] M7.1 Po osobnej autoryzacji przygotuj wersję stabilną z identyfikowalnym artefaktem i sumą kontrolną.
+- [ ] M7.1 Po osobnej autoryzacji stabilny artefakt jest faktycznie dostępny z identyfikatorem i zweryfikowaną sumą kontrolną.
 - [ ] M7.2 Czysta instalacja pakietu i odbiór docelowej sceny Studio po przypięciu nowej wersji przechodzą.
 
 ## Kierunek po MVP
