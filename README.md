@@ -17,6 +17,6 @@ python scripts/roadmap_progress.py
 python -m unittest discover -s tests -v
 ```
 
-Pakiet w `Packages/com.matpom.cinematic`. Wymagany test importu, kompilacji, EditMode oraz eksportu na GPU w Unity 6.7. Nie opublikowano wydania ani witryny. [Architektura](ARCHITECTURE.md) i [polityka wydań](docs/releases.md).
+Pakiet w `Packages/com.matpom.cinematic`. Bazowy test konsumenta: 5/5 EditMode PASS na Unity 6000.7.1f1 (Linux/llvmpipe). Docelowy Windows/GPU i odbiór wydania: NOT_RUN. [Dowód](https://github.com/MatPomGit/unity-studio/actions/runs/51492852111). Nie opublikowano wydania ani witryny. [Architektura](ARCHITECTURE.md) i [polityka wydań](docs/releases.md).
 
 Modele i ich automatyczna adaptacja należą do osobnej biblioteki [lib-assets](https://github.com/MatPomGit/lib-assets); tutaj pozostają narzędzia renderowania i obsługi scen.
