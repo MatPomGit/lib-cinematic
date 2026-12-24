@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Naprawa szablonu nazw klatek Recorder na Windows: token numeru klatki dołączany po złożeniu ścieżki.
+
 - Kontrola scen zapisanych przed nagrywaniem, walidacja kamer/Timeline, ostrzeżenia preroll i wykrywanie zmian konfiguracji podczas rejestracji.
 
 - Pakiet UPM 0.1.0: cztery profile jakości, szablony scen, warianty rendererów, kolejka obrazów i weryfikacja integralności.
