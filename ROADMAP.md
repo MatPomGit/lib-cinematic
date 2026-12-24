@@ -1,51 +1,55 @@
 # ROADMAP
 
-Zakres: pierwsze stabilne wydanie. Zadania i błędy: GitHub Issues; grupy wydań: Milestones. Nie twórz BACKLOG.md ani TODO.md. SemVer jest niezależny od dojrzałości.
+Plan pierwszego stabilnego wydania, 2026-12-24. Stan źródła: UPM 0.1.0, Unity 6000.7.1f1. Właściciel profili, podglądu, Timeline i kolejki Recorder. Studio dostarcza sceny, kamery i assety URP.
 
-Zaznacz `[x]` wyłącznie po potwierdzeniu kryterium, dodając na końcu ` | evidence: https://github.com/OWNER/REPO/pull/123` (również issue, commit lub actions/runs). Dowód musi potwierdzać kryterium; sam link nie jest dowodem. Cofnij zaznaczenie, jeśli dowód utracił ważność. Szablon nie jest dowodem działania pakietu.
+Potwierdzono 5/5 testów EditMode w konsumenckim CI Studio na Linux/llvmpipe; wskazany pin 25986ea ma identyczne drzewo jak sprawdzony main. Odbiór Windows/GPU nie jest potwierdzony. Nie oznacza to wydania.
 
-`python scripts/roadmap_progress.py` oblicza postęp jako udział spełnionych kryteriów oraz najwyższy kolejny w pełni ukończony etap od M0. Jest to miara realizacji kryteriów, nie nakładu pracy ani jakości. M8 oznacza utrzymanie po M7; dalsze wydania planuj w Issues/Milestones.
+Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz [x] wyłącznie po potwierdzeniu i podaj dowód. Postęp: `python scripts/roadmap_progress.py`. [Wspólny plan Studio](https://github.com/MatPomGit/unity-studio/blob/main/ROADMAP.md). Bez duplikowania API ani zbędnych zależności.
 
 ## M0 Koncepcja
 
-- [ ] M0.1 Uzgodniono cel, odbiorców i zakres
-- [ ] M0.2 Uzgodniono kryteria akceptacji MVP
+- [x] M0.1 Cel, odbiorca i granice pakietu opisane w README i architekturze. | evidence: https://github.com/MatPomGit/lib-cinematic/commit/d948cbcb1626ca56e0abed8978e9227a6fe1f99a
+- [ ] M0.2 Kryterium MVP: zapisane ujęcie 1920 × 1080, 24 klatki przy 24 FPS, kompletna sekwencja i powrót do podglądu.
 
 ## M1 Architektura
 
-- [ ] M1.1 Walidacja struktury przechodzi
-- [ ] M1.2 Uzgodniono rzeczywiste interfejsy i zależności
+- [x] M1.1 Bramki statyczne scaffold, budżety dokumentacji i regresje Pythona ukończone na bazowym SHA. | evidence: https://github.com/MatPomGit/lib-cinematic/actions/runs/51491542147
+- [ ] M1.2 Jeden kontrakt RenderQueue/RenderShot/QualityScope/FrameSequence; brak drugiego silnika renderowania.
 
 ## M2 MVP
 
-- [ ] M2.1 Działa minimalny przepływ użytkownika
-- [ ] M2.2 Test dymny rzeczywistego MVP przechodzi
+- [ ] M2.1 Uruchom preflight kolejki, krótki neutralny klip oraz zdjęcie w Windows/Unity 6000.7.1f1. Sprawdź liczbę, rozmiar i SHA-256 klatek.
+- [ ] M2.2 Przerwij ujęcie i ponów tylko niedokończone. Zmień źródło lub profil: kolejka ma odmówić użycia starego wyniku.
 
 ## M3 Implementacja
 
-- [ ] M3.1 Zaimplementowano funkcje zakresu wydania
-- [ ] M3.2 Testy jednostkowe i przypadki brzegowe przechodzą
+- [x] M3.1 Bazowy zestaw 5 testów Unity EditMode przechodzi w konsumenckim CI na Linux/llvmpipe. | evidence: https://github.com/MatPomGit/unity-studio/actions/runs/51492852111
+- [ ] M3.2 Uprość jeden panel ujęć: nazwa, kamera, Timeline, zakres, FPS, rozdzielczość, profil i lokalne wyjście; bez nowego systemu animacji.
+- [ ] M3.3 Sprawdź Draft/LookDev/Film/Photo, jawne proxy i odtwarzanie stanu także po błędzie; dodaj regresje przypadków negatywnych.
 
 ## M4 Walidacja
 
-- [ ] M4.1 Testy integracyjne i regresyjne na platformach docelowych przechodzą
-- [ ] M4.2 Zweryfikowano bezpieczeństwo, licencje i zależności
+- [ ] M4.1 Na Andromedzie zapisz 240 klatek 3840 × 2160 przy 24 FPS oraz zdjęcie 3840 × 2160, bez wymogu renderowania w czasie rzeczywistym.
+- [ ] M4.2 Zapisz czas/klatkę, dysk, VRAM, profil i środowisko. Zweryfikuj brak brakujących klatek, przerwanie, wznowienie i kontrolę wizualną.
+- [ ] M4.3 Sprawdź zależności, licencje i pochodzenie zasobów. Zachowaj dane prywatne lokalnie.
 
 ## M5 Użyteczność
 
-- [ ] M5.1 Instalacja i przykład działają w czystym środowisku
-- [ ] M5.2 Dokumentacja odpowiada rzeczywistemu API lub interfejsowi
+- [ ] M5.1 Z czystego projektu Studio wykonaj preflight, render i odczyt raportu bez zmiany kodu; dokumentuj zakres obsługiwanych ustawień.
+- [ ] M5.2 Zachowaj PNG jako materiał główny; opcjonalny lokalny MP4 z istniejącego kodera i zweryfikowanej sekwencji.
 
 ## M6 Stabilizacja
 
-- [ ] M6.1 Zweryfikowano kontrakt, SemVer i migracje
-- [ ] M6.2 Bramki wydania oraz niezależny review zakończone
+- [ ] M6.1 Sprawdź stabilność publicznego API, SemVer, migrację danych i kompatybilność przypiętego konsumenta; bez zmian historycznych snapshotów.
+- [ ] M6.2 Zamknij rzeczywiste regresje, przeprowadź niezależny review i potwierdź dokładny HEAD.
 
 ## M7 Wydanie stabilne
 
-- [ ] M7.1 Autoryzowane stabilne wydanie z identyfikowalnym artefaktem jest dostępne
-- [ ] M7.2 Instalacja wydanego artefaktu i test odbiorcy przechodzą
+- [ ] M7.1 Po osobnej autoryzacji przygotuj wersję stabilną z identyfikowalnym artefaktem i sumą kontrolną.
+- [ ] M7.2 Czysta instalacja pakietu i odbiór docelowej sceny Studio po przypięciu nowej wersji przechodzą.
 
-## Najbliższe prace
+## Kierunek po MVP
 
-M2–M3: odbiór importu Unity 6.7, uruchomienie profili, sceny i krótkiej sekwencji PNG; przerwanie i wznowienie. M4–M5: test odbiorcy unity-studio, render wysokiej rozdzielczości na Windows/GPU; weryfikacja licencji. M6–M7: niezależny review, dopiero potem autoryzowane wydanie. Brak wykonanych testów Unity nie jest potwierdzeniem kryteriów.
+Po MVP oceń jakość antyaliasingu, cieni, oświetlenia i temporalnej stabilności na identycznych kadrach. EXR, dodatkowe próbkowanie lub ray/path tracing dopiero po osobnym prototypie z potwierdzonym wsparciem URP i mierzalnym zyskiem; żadne nie blokuje v1.0.
+
+Publikacja tylko po odbiorze M6, prawach do dystrybucji i zgodzie właściciela.
