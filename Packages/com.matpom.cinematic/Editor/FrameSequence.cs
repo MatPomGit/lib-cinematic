@@ -80,7 +80,7 @@ namespace MatPom.Cinematic.Editor
             File.Move(temp, path);
         }
 
-        internal static (string fingerprint, int frames, int width, int height, int fps, string[] hashes) ReadVerified(string directory)
+        public static (string fingerprint, int frames, int width, int height, int fps, string[] hashes) ReadVerified(string directory)
         {
             var stored = JsonUtility.FromJson<Receipt>(File.ReadAllText(Path.Combine(directory, ReceiptName)));
             if (stored == null || !Verify(directory, stored.fingerprint, stored.frames, stored.width, stored.height, stored.fps))

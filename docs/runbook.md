@@ -12,7 +12,7 @@ Wycofanie: przypnij wcześniejszy SHA w manifest.json projektu konsumenta; nie u
 
 Podczas renderowania nie edytuj kolejki, profili ani scen. Przed zapieczętowaniem ujęcia ponownie sprawdzany jest odcisk źródeł i ustawień; zmiana przerywa przebieg bez receipt dla takiego ujęcia. Kontrola podglądowa nie izoluje kodu ExecuteAlways; korzystaj wyłącznie z zaufanych scen projektu.
 
-## Optyka i obróbka
+## Optyka
 W Studio > Camera optics wybierz perspektywiczną kamerę URP i aktywny globalny Volume tej samej sceny uwzględniony przez maskę kamery. Wybierz Clean, Wide lub Film. Apply lens and create volume copy zapisuje nowy asset i przypisuje go do wybranego Volume; kamera otrzymuje fizyczną optykę. Zapisz scenę. Undo cofa przypisania i optykę, nie usuwa nowego pliku. Dalsza edycja przez Inspector Camera i Volume (DoF, motion blur, grading). Inne aktywne Volume mogą wpływać na wynik.
 
-Po nagraniu wybierz Finish recorded PNGs (SDR), nasycenie i kontrast, następnie katalog z poprawnym receipt.json. Wynik otworzy się w osobnym katalogu `finish-*`. Przerwanie zachowuje niepełne pliki bez receipt. Master pozostaje niezmieniony. Przetwarzaj wyłącznie lokalne zaufane sekwencje SDR poza Assets. Nie jest to odszumianie AI ani konwersja HDR.
+Po nagraniu użyj opcjonalnego lib-imaging do odrębnej obróbki mastera.

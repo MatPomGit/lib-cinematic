@@ -17,7 +17,6 @@ namespace MatPom.Cinematic.Editor
         [SerializeField] Camera lensCamera;
         [SerializeField] Volume lensVolume;
         [SerializeField] LensLook lensLook;
-        [SerializeField] float saturation = 1f, contrast = 1f;
         Vector2 scroll;
         QualityScope preview;
         string preflightSummary = "";
@@ -85,24 +84,7 @@ namespace MatPom.Cinematic.Editor
                 });
                 if (preflightSummary != "") EditorGUILayout.HelpBox(preflightSummary, preflightValid ? MessageType.Info : MessageType.Error);
                 if (GUILayout.Button("Render / resume")) Run(() => { Restore(); QueueRunner.Start(queue); });
-                EditorGUILayout.Space();
-                EditorGUILayout.LabelField("Finish recorded PNGs (SDR)", EditorStyles.boldLabel);
-                saturation = EditorGUILayout.Slider("Saturation", saturation, 0f, 2f);
-                contrast = EditorGUILayout.Slider("Contrast", contrast, 0.5f, 1.5f);
-                if (GUILayout.Button("Export grade to new folder")) Run(() =>
-                {
-                    var source = EditorUtility.OpenFolderPanel("Select a verified shot", QueueRunner.OutputRoot, "");
-                    if (string.IsNullOrEmpty(source)) return;
-                    try
-                    {
-                        var output = FrameFinishing.ExportGrade(source, saturation, contrast, (index, count) =>
-                            EditorUtility.DisplayCancelableProgressBar("Finish PNG sequence", $"Frame {index + 1} of {count}", (float)index / count));
-                        Debug.Log("Finished image sequence: " + output);
-                        EditorUtility.RevealInFinder(output);
-                    }
-                    catch (OperationCanceledException) { Debug.Log("Finishing cancelled; source sequence unchanged."); }
-                    finally { EditorUtility.ClearProgressBar(); }
-                });
+
             }
             using (new EditorGUI.DisabledScope(!QueueRunner.Running))
                 if (GUILayout.Button("Stop")) QueueRunner.Stop();

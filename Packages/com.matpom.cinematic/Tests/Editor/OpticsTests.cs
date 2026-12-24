@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -8,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace MatPom.Cinematic.Editor.Tests
 {
-    public sealed class OpticsFinishingTests
+    public sealed class OpticsTests
     {
         [TestCase(LensLook.Clean, 50f)]
         [TestCase(LensLook.Wide, 24f)]
@@ -65,46 +64,5 @@ namespace MatPom.Cinematic.Editor.Tests
             }
         }
 
-        [Test]
-        public void GradeCreatesVerifiedSeparateOutputAndRejectsBadSource()
-        {
-            string root = Path.Combine(Path.GetTempPath(), "finish-test-" + Guid.NewGuid().ToString("N"));
-            string source = Path.Combine(root, "original");
-            Directory.CreateDirectory(source);
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            try
-            {
-                var red = new Color32(255, 0, 0, 129);
-                texture.SetPixels32(new[] { red, red, red, red });
-                texture.Apply();
-                string frame = Path.Combine(source, "frame_0000.png");
-                File.WriteAllBytes(frame, texture.EncodeToPNG());
-                FrameSequence.Seal(source, "original", 1, 2, 2, 24);
-                byte[] original = File.ReadAllBytes(frame);
-                string target = FrameFinishing.ExportGrade(source, 0f, 1f);
-                Assert.AreNotEqual(source, target);
-                Assert.IsTrue(FrameFinishing.VerifyGrade(target));
-                Assert.IsTrue(File.Exists(Path.Combine(target, "finish.json")));
-                Assert.IsTrue(FrameSequence.Verify(source, "original", 1, 2, 2, 24));
-                CollectionAssert.AreEqual(original, File.ReadAllBytes(frame));
-                Assert.IsTrue(texture.LoadImage(File.ReadAllBytes(Path.Combine(target, "frame_0000.png"))));
-                var gray = texture.GetPixels32()[0];
-                Assert.AreEqual(gray.r, gray.g);
-                Assert.AreEqual(gray.g, gray.b);
-                Assert.AreEqual(129, gray.a);
-                File.AppendAllText(Path.Combine(target, "finish.json"), "tamper");
-                Assert.IsFalse(FrameFinishing.VerifyGrade(target));
-                Assert.Throws<ArgumentException>(() => FrameFinishing.ExportGrade(source, float.NaN, 1f));
-                Assert.Throws<OperationCanceledException>(() => FrameFinishing.ExportGrade(source, 1f, 1f, (index, count) => true));
-                Assert.AreEqual(2, Directory.GetFiles(root, "receipt.json", SearchOption.AllDirectories).Length);
-                File.WriteAllText(frame, "damaged");
-                Assert.Throws<InvalidDataException>(() => FrameFinishing.ExportGrade(source, 0f, 1f));
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(texture);
-                Directory.Delete(root, true);
-            }
-        }
     }
 }

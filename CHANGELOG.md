@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Kandydat 0.2.0: fizyczne presety optyki, kopia profilu URP i lokalna obróbka SDR PNG z własnym receipt.
+- Kandydat 0.2.0: fizyczne presety optyki, kopia profilu URP i publiczny odczyt zweryfikowanego receipt dla lib-imaging.
 
 - Naprawa szablonu nazw klatek Recorder na Windows: token numeru klatki dołączany po złożeniu ścieżki.
 

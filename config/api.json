@@ -21,13 +21,11 @@
     "MatPom.Cinematic.Editor.CameraOptics.ApplyLens",
     "MatPom.Cinematic.Editor.CameraOptics.ApplyLook",
     "MatPom.Cinematic.Editor.CameraOptics.CreateProfileCopy",
-    "MatPom.Cinematic.Editor.FrameFinishing.ExportGrade",
-    "MatPom.Cinematic.Editor.FrameFinishing.VerifyGrade"
+    "MatPom.Cinematic.Editor.FrameSequence.ReadVerified"
   ],
   "serialization_contracts": [
     "render queue asset via Unity serialization",
-    "PNG receipt schema 1 with per-frame SHA-256",
-    "finish.json display-rgb-grade-v1 with source receipt SHA-256; derived PNG sequence receipt fingerprint is SHA-256 of finish.json"
+    "PNG receipt schema 1 with per-frame SHA-256"
   ],
   "breaking_change_policy": "major_version_with_migration_guide",
   "deprecation_policy": "documented_before_removal",
